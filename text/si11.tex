@@ -1,0 +1,82 @@
+\section{Supplementary Note 11. Mathematical bounds and empirical robustness for threshold relaxation}
+
+This retrospective analysis examines threshold relaxation on the fixed A100 development set, using class-equal weights. Intervals come from a paired, class-stratified image-level bootstrap that holds all 10 splits fixed, so they measure only defective-image resampling variability within this set. With $F$ and score map fixed per image and split $d\in\{1,\dots,10\}$, indexing the 78 normal component critical scores in nonincreasing order $\ell\in\{1,\dots,78\}$, splitting them into disjoint 39-image halves $A,B$, and thresholding strictly above each half's second-largest critical score (with multiplicity, under 25-cell pruning) yields a nested mask chain nondecreasing in $\ell$. Exact complementary 39--39 integration pairs $i\in\{2,3\}$ with $j\in\{4,\dots,41\}$ (76 possible rank pairs) from frozen rank-indexed counts, unaffected by score ties (which yield equal masks).
+
+On the $N$-pixel native grid $\Omega$, nonempty ground truth $G\subseteq\Omega$ has area $g=|G|\ge1$. Nearest-neighbor mapping yields strict mask $P_i$ (area $p$, true positives $u$, $D_i=2u/(g+p)$) and loose mask $Q_j\supseteq P_i$ (area $q\ge p$, working-grid count $k$, true positives $t$, $D_j=2t/(g+q)$), scoring silence zero. Conditional summaries renormalize weights over common alarms ($p,q>0$, equal masks included), with weighted probability 65.93\% (99.57\% of common-alarm mass strictly enlarged). Setting $L=(D_i-D_j)_+$ and $R=(D_j-D_i)_+$ gives conditional net shift $\mathbb{E}[R]-\mathbb{E}[L]=-3.96$ pp (2.43 minus 6.39 pp, zeros included).
+
+\subsection{Native-area and nested-chain relaxations}
+
+Fixing $G$, $P_i$, and loose native area $q$ links $C_d(g)$ to pairwise relaxation. Any $q$-pixel native mask satisfies $D(Q,G) \le V(q,g) = 2\min(q,g)/(q+g)$ (volumetric similarity form), imposing decline floor $L_q = (D_i - V(q,g))_+$.
+
+\mathematicalclaim{Pairwise native-area floor and nesting}{For $N \ge q \ge p > 0$, $L_q > 0$ holds if and only if $D_i > 2g/(q+g)$. Requiring $Q \supseteq P_i$ gives attainable true-positive ceiling $\min(g, u+q-p)$ and Dice cap $D_{\max}^{\mathrm{pair}} = 2\min(g, u+q-p)/(g+q)$, leaving $(D_i - D_{\max}^{\mathrm{pair}})_+ = L_q$.}
+
+For $q \ge g$, $V(q,g) = 2g/(q+g)$. For $q < g$, $u \le p \le q$ and monotonicity of $2x/(g+x)$ give $D_i \le 2p/(g+p) \le V(q,g) < 2g/(q+g)$, so both inequalities fail. Thus $L_q > 0$ means capturing all remaining pixels in $G \setminus P_i$ cannot offset denominator growth. Under $Q \supseteq P_i$, adding $q-p$ pixels from $G \setminus P_i$ before $\Omega \setminus (G \cup P_i)$ attains $\min(g, u+q-p)$ because $q \le N$. When $u+q-p \le g$, $D_{\max}^{\mathrm{pair}} - D_i = 2(q-p)(g+p-u)/[(g+q)(g+p)] \ge 0$, so both floors vanish. When $u+q-p > g$, $q > g$ and $D_{\max}^{\mathrm{pair}} = V(q,g)$. Pairwise nesting preserves the floor while potentially compressing gains, and neither pairwise bound ensures a unified output chain.
+
+\mathematicalclaim{Jointly anchored nested chain}{Fixing $P_2 \subseteq P_3$ ($p_2 \le p_3$, $u_2 \le u_3$) and requiring $P_3 \subseteq Q_4 \subseteq \dots \subseteq Q_{41}$ with nondecreasing areas $p_3 \le q_4 \le \dots \le q_{41} \le N$ bounds every $t_j = |Q_j \cap G|$ by $\max(u_3, g+q_j-N) \le t_j \le \min(g, u_3+q_j-p_3)$, including equal-area steps.}
+
+Ordering $\Omega\setminus P_3$ with $G\setminus P_3$ first attains the upper bound simultaneously across all $j$, whereas placing background first attains the lower bound. Anchoring $P_2$ and $P_3$ jointly can invert pairwise gains. Take $g=100$, $p_2=u_2=50$, $p_3=100$, $u_3=50$, $q_4=100$, and $N\ge150$, giving $D_2=2/3$. Pairwise expansion of $P_2$ attains $D_4=1$ ($+1/3$), whereas fixing $P_3$ forces $Q_4=P_3$ and $D_4=1/2$ ($-1/6$). Separately, for $q\ge p>0$, equality $p=q$ gives $V(q,g)=V(p,g)$. When $p<q$, $V(m,g)=2\min(m,g)/(m+g)$ strictly increases on $(0,g]$ (where $pq<g^2$) and strictly decreases on $[g,\infty)$ (where $pq>g^2$), while $p<g<q$ gives $V(q,g)-V(p,g)=2(g^2-pq)/[(p+g)(q+g)]$. Hence $V(q,g)<V(p,g)$ holds if and only if $p<q$ and $pq>g^2$, which alone does not imply $D_j<D_i$. On A100, $V(q,g)<V(p,g)$ accounts for 83.40\% of weighted common-alarm mass, intersecting actual declines ($D_j<D_i$) on 73.97\% and actual gains ($D_j>D_i$) on 7.52\% of that same common-alarm mass. These native bounds discard the 25-cell filter, grid quantization, and scores and are purely mathematical relaxations.
+
+\subsection{Working-grid cell-budget relaxation}
+
+Fixing only the loose working-grid cell count $k \in \{0, \dots, 224^2\}$ across $224^2$ working-grid cells, let cell $m$ span $a_m \ge 1$ nearest-neighbor native pixels (valid when native dimensions are no smaller than the working grid, while the solver algebra below remains valid whenever $a_m \ge 0$ because $g \ge 1$) and contain $t_m \in \{0,\dots,a_m\}$ defect pixels.
+
+\mathematicalclaim{Exact optimum of the working-grid cell-budget relaxation}{The maximum Dice over $k$-cell subsets $S$ is $0$ for $k = 0$ and $D_{\max}^{\mathrm{cell}}(k) = \max_{|S|=k} 2\sum_{m \in S} t_m / (g + \sum_{m \in S} a_m)$ for $1 \le k \le 224^2$, solved finitely by Dinkelbach (1967).}
+
+For rational $v \ge 0$, a $k$-cell subset beats $v$ if and only if $\max_{|S|=k} \sum_{m \in S} (2t_m - v a_m) > v g$, solved by taking the $k$ largest $2t_m - v a_m$ values (ties preserve the maximum sum). Initializing $v = 0$, testing by exact integer cross-multiplication, and updating $v$ to the exact subset ratio strictly increases $v$ at each improving step and terminates finitely at the global optimum of this relaxed problem over finitely many subsets. This disconnected, non-threshold relaxation is mathematically incomparable with fixed-$q$ bounds because whole-cell quantization tightens mixed cells while unequal footprints $a_m$ allow native areas either below or above $q$. On the frozen A100 pool, fixed-$q$ forces decline without fixed-$k$ on 12.43\% of common alarms (paired bootstrap interval 11.65--13.24\%), whereas the measured count of cell-forced-but-not-native pairs is exactly zero. As an implementation check, exhaustive enumeration matched the Dinkelbach solver across 1--5 cells (1--3 pixels per cell, nonempty $G$) for all $0 \le k \le 224^2$, and separately matched the native nested-chain bounds up to 7 pixels.
+
+\subsection{Empirical robustness and limits of the 90.39\% ratio}
+
+Table~\ref{tab:damage} summarizes observed A100 relaxation and the four loose-side ceilings with 95\% class-stratified image-bootstrap intervals (20,000 replicates keeping all 10 splits), separating common fixed-mask constraints from pairwise bounds.
+
+\begin{table}[!htbp]
+\centering
+\caption{Conditional common-alarm comparison between observed A100 relaxation and four loose-side relaxations (renormalized class-equal weights over common alarms $p,q>0$). Observed A100 and Anchored chain ($P_2,P_3$) apply simultaneously across the common chain, whereas Pairwise nested ($Q_j\supseteq P_i$), Fixed $q$ free placement (arbitrary native placement of area $q$), and Free $k$-cell placement (arbitrary placement of $k$ working-grid cells) evaluate each $(i,j)$ pair independently. Decline (\%) is the weighted common-alarm fraction with $D_j<D_i$ (A100) or a forced decline (relaxations). Loss/floor (pp) is the conditional mean $\mathbb{E}[L]$ (A100) or mean forced-decline lower bound (zeros included). Floor share (\%) divides each mean floor by the observed 6.39 pp mean $\mathbb{E}[L]$ (well-defined because $\mathbb{E}[L] > 0$, computed before rounding). Net/ceiling (pp) is the observed conditional net shift $\mathbb{E}[R]-\mathbb{E}[L]$ or its relaxation upper bound, with paired class-stratified 95\% image-bootstrap intervals (holding the 10 frozen splits fixed, within-pool only) in brackets.}
+\label{tab:damage}
+\tablefont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Regime & Decline (\%) & Loss/floor (pp) & Floor share (\%) & Net/ceiling (pp) \\
+\midrule
+Observed A100 & 74.83 & 6.39 & 100.00 & $-3.96$ [$-4.56$, $-3.36$] \\
+Anchored chain ($P_2,P_3$) & 61.89 & 5.79 & 90.53 [89.15, 91.80] & $-0.21$ [$-1.04$, $0.62$] \\
+Pairwise nested ($Q_j\supseteq P_i$) & 61.61 & 5.78 & 90.39 [88.99, 91.67] & $+0.20$ [$-0.66$, $1.07$] \\
+Fixed $q$ free placement & 61.61 & 5.78 & 90.39 [88.99, 91.67] & $+1.91$ [$0.89$, $2.95$] \\
+Free $k$-cell placement & 49.18 & 4.09 & 64.06 [62.31, 65.74] & $+4.48$ [$3.52$, $5.47$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both the 90.39\% native-area share and the 64.06\% cell share compare one-sided positive-decline means. Once gains are allowed on non-forced pairs, the conditional net-change ceiling turns positive under fixed $q$ free placement, pairwise nesting, and free $k$-cell placement, leaving only the anchored-chain ceiling point estimate slightly negative ($-0.21$ pp). Only the paired image-bootstrap intervals for the pairwise nested and anchored-chain ceilings span zero.
+
+Leave-one-class-out floor shares stay narrow (86.85--91.44\% native area, 58.03--65.21\% cells), while MVTec AD shifts $-5.98$ pp conditionally (93.41\% floor share, with a negative domain-level anchored-chain ceiling) versus VisA at $-0.93$ pp with an 82.36\% floor share (paired bootstrap interval 78.60--85.62\%) and positive anchored-chain ceilings across all four VisA categories. Ranks $j\le10$ hold 98.64\% of common-alarm mass (largely reflecting the combinatorial 39-of-78 split weight) and 96.53\% of the floor. Strict masks with $p>g$ (75.34\% mass) supply 92.72\% of the floor and show a $-7.42$ pp observed conditional net shift, whereas $p\le g$ gains $+6.60$ pp conditionally. Common-alarm pairs with $q\le2g$ (38.62\% mass) gain $+2.83$ pp conditionally despite a 72.41\% area-floor share of their decline mean. Ground-truth defects spanning at most 25 working-grid cells contribute only 1.40\% of the floor. Compared with the exact integral, the single observed partition exhibits sharper declines ($-5.16$ pp observed, $-1.68$ pp anchored-chain ceiling, 92.14\% area-floor share).
+
+Across 780 defective images and 10 splits (including silence, with differences computed before rounding), free $k$-cell ceilings place M (34.86\%) and D (34.84\%) at 42.74\% (gaps 7.88 and 7.90 pp) and B0 (36.70\%) and BB (36.74\%) at 44.87\% (gaps 8.17 and 8.12 pp). Unlike unconstrained free $k$-cell placement, oracle per-image and per-split selection among existing outputs reaches 35.33\% when choosing between M and D (7.41 pp below the 42.74\% M and D free $k$-cell ceiling) and 35.86\% across seven outputs (M, D, AB, $F'$, Union, re-ranked C, and \texttt{remove\_gain} without matched training cost, 6.89 pp below that same 42.74\% M and D free $k$-cell ceiling).
+
+\subsection{Size-forced success transitions and monotone demand scores}
+
+\mathematicalclaim{Size-forced loss bounds for monotone scores}{Fix a known nonempty native ground truth $G$ (area $g \ge 1$) on an $N$-pixel image, actual before-and-after native Dice $a, b \in [0,1]$, and actual after-side native pixel area $q \in \{0,\dots,N\}$. Discarding smoothing, filtering, shape, working-grid, and score constraints while fixing only $q$ gives free-placement ceiling $V = 2\min(q,g)/(q+g) \ge b$, uniquely empty at $q = 0$. For any nondecreasing real-valued score $\varphi$ on $[0,1]$, ideal placement attains $\varphi(V) \ge \varphi(b)$ and implies $(\varphi(a) - \varphi(V))_+ \le (\varphi(a) - \varphi(b))_+$. Setting $\varphi(x) = \mathbf{1}\{x > t\}$ gives $\mathbf{1}\{a > t \ge V\} \le \mathbf{1}\{a > t \ge b\}$ for every $t \in [0,1]$, integrating over $t$ to $(a - V)_+ \le (a - b)_+$, and both bounds hold under any finite nonnegative weighted average.}
+
+Because $q \le N$, placing $\min(q,g)$ pixels inside $G$ and $\max(q-g,0)$ outside attains $V$, while every $q$-pixel mask obeys $D(P,G) \le V$. Monotonicity of $\varphi$ and $u \mapsto u_+ = \max(u,0)$ yields the positive-part lower bound. Since $\int_0^1 \mathbf{1}\{a > t \ge x\}\,dt = (a - x)_+$ for $a, x \in [0,1]$, integrating connects Supplementary Note~9's curves $Q(t)$ directly to the Dice-loss floor ($\varphi(x) = x$). This indicator counts individual losses, distinct from taking the negative part of $Q_{\mathrm{after}}(t) - Q_{\mathrm{before}}(t)$, and the forced share divides forced-loss weight by observed-loss weight at $t$ (undefined if zero). At $t = 2/3$, strict native Dice $> 2/3$ equals native $\mathrm{IoU} > 1/2$ (distinct from working-grid high-overlap states), and $V > 2/3$ holds if and only if $g/2 < q < 2g$, while equality at $q = g/2$ or $2g$ fails. At $t = 0$ (native contact), only $q = 0$ forces loss.
+
+\begin{table}[!htbp]
+\centering
+\caption{Size-forced strict success losses ($t = 2/3$ and $t = 0$) and averaged native Dice-loss floors across four transitions on the seen A100 development set (class-equalized across all defective images, with dashes denoting undefined ratios at zero contact loss).}
+\label{tab:forced-transitions}
+\tablefont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Contrast & \multicolumn{3}{c}{$t = 2/3$ transition (pp)} & $t = 2/3$ forced & $t = 0$ forced & Dice-loss floor \\
+\cmidrule(lr){2-4}
+(after $-$ before) & Gained & Lost & Size-forced & share (\%) & share (\%) & share (\%) \\
+\midrule
+Loose $-$ strict & 4.592 & 7.607 & 6.878 & 90.42 & -- & 90.39 \\
+$T - M$ & 1.728 & 0.972 & 0.506 & 52.12 & 0.00 & 44.03 \\
+$C - M$ & 6.410 & 3.967 & 2.985 & 75.26 & 86.56 & 83.67 \\
+$D - M$ & 0.596 & 0.778 & 0.000 & 0.00 & 0.00 & 0.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:forced-transitions} compares four transitions on the seen A100 data. Loose minus strict lowers the threshold on fixed bank $F$, $T - M$ applies the second-largest unfiltered split-$A$ peak threshold with the 25-cell filter and falls back to $M$ when empty (no alarm entry or exit), $C - M$ re-partitions the normal split, and $D - M$ rearranges working-grid cells at fixed $k$ and alarm status. In loose minus strict, zero exits occur and newly entering or silent cases have $a = 0$ and zero drop. Averaged across all defective image-allocation pairs with category-equal weights (the full-pair denominator), the forced floor accounts for 3.809~pp of 4.214~pp total gross Dice loss. Restricting those same pair weights to jointly alarmed pairs rescales numerator and denominator equally, which changes both averaged amounts while leaving their underlying ratio mathematically invariant (displayed as 90.39\% under both denominators). All 6.878~pp of forced $t = 2/3$ losses in loose minus strict are oversize ($q \ge 2g$). In $T - M$, none of the 36 native contact losses are forced, whereas all 0.506~pp of forced $t = 2/3$ losses are undersize ($0 < q \le g/2$). In $C - M$, forced $t = 2/3$ losses span oversize (1.071~pp), undersize (1.002~pp), and silent (0.912~pp) regimes, while exiting alarm accounts for 86.56\% of native contact-loss weight. In $D - M$, nearest-neighbor mapping varies $q$ slightly despite fixed $k$, giving a 0.78\% floor share (0.004 of 0.492~pp) and zero forced threshold losses. Size bounds ignore reachability, so unforced losses imply no algorithmic rescue. Using Supplementary Note~9's 20,000 category-stratified seen-image resamples gives 95\% intervals of 87.56--93.01\% and 88.99--91.67\% (loose minus strict $t = 2/3$ and floor shares), 39.40--65.16\% ($T - M$ $t = 2/3$), 69.51--80.93\% and 82.40--90.49\% ($C - M$ $t = 2/3$ and contact-loss exit), and 0.63--0.97\% ($D - M$ floor).

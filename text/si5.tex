@@ -1,0 +1,54 @@
+\section{Supplementary Note 5. Sensitivity, controls, and resource costs on the development set}
+
+The set spans eight categories (four from MVTec AD and four from VisA), covering 780 defective images across 10 normal-image splits and 422 normal images evaluated separately, with equal category weighting. Each split fixes a 56-image DINOv2-B memory bank $F$ and partitions the remaining 78 normal images into disjoint 39-image halves $A$ and $B$. Method $M$ thresholds $F$ strictly above the second-largest of the 39 per-image component-critical scores in $A$, drops 8-connected components smaller than 25 cells on the $224 \times 224$ working grid, and maps masks to native resolution by nearest-neighbor interpolation. Native Dice is $D(P,G) = 2|P \cap G|/(p+g)$ for prediction $P$ ($p$ pixels) and nonempty ground truth $G$ ($g$ pixels), with silent outputs scored as zero.
+
+\subsection{Contrasts and mechanism controls}
+
+Table~\ref{tab-sn5-contrasts} reports all 18 native-resolution Dice contrasts in percentage points (pp) with pointwise descriptive intervals from 20,000 paired-image resamples. Variant $D$ keeps the alarms and working-grid cell count $k$ of $M$, re-ranks via $F \cup A$, and reverts to $M$ on tie cuts ($221/5{,}519$ alarmed cases). Variant $B_0$ calibrates $F$ on $B$, while $AB$, $BA$, and $BB$ follow the preceding note. On images alarmed by $M$, control $T$ thresholds $F$ strictly above the second-largest of the 39 per-image unfiltered maximum pixel scores in $A$, applies the same 25-cell 8-connected component filter, and reverts to $M$ only if the filtered mask is empty ($227/5{,}519$ cases), while $D_t$ pairs the $k$ of $T$ with $F \cup A$ ranking. Control $F'$ alters only the greedy starting point, and $\text{Union}$ takes the elementwise minimum of raw $F$ and $F'$ nearest-neighbor distances on the $37^2$ patch grid before identical smoothing. Diagnostic $\texttt{cut\_ties}$ breaks $F \cup A$ ties in row order without keeping intact components. Budget control $C$ uses 36 fit and 59 calibration images at the third-largest threshold with free alarms, while $C_{\text{at }M}$ ranks with $C$ at the $k$ of $M$ and $M_{\text{at }C}$ reverses them.
+
+Let $d_0$, $d_1$, and $d_{\text{old}}$ denote raw nearest-neighbor distances in the original feature space from the 4,096-entry bank $F$, the 4,096-entry bank reselected from $F \cup A$, and the subset of that reselected bank originating from the 56 original fit images. Across 80 category-split banks, $80{,}773$ original patches remain, $133{,}136$ enter from added images, and $113{,}771$ original-image patches are reselected. Writing $d_1 = d_0 - a - b + c$ with $a = \max(0, \min(d_0, d_{\text{old}}) - d_1)$, $b = \max(0, d_0 - d_{\text{old}})$, and $c = \max(0, d_1 - d_0)$, counterfactual $\texttt{remove\_gain}$ applies the same readout to $d^* = \max(d_1, \min(d_0, d_{\text{old}}))$, removing only $a$ without forming a standalone bank. Because smoothed maps were not archived for $\text{Union}$ and $\texttt{remove\_gain}$, verification checked raw distances and saved masks without claiming bit-exact CPU reproduction of CUDA outputs.
+
+\begin{table}[!htbp]
+\centering
+\caption{Native-resolution Dice differences (pp) across all 18 sensitivity and control contrasts on the development set. Lower and upper bounds are pointwise descriptive intervals from 20,000 paired-image resamples conditioning on the 10 fixed normal splits and do not infer external effects.}
+\label{tab-sn5-contrasts}
+\tablefont
+\begin{tabular}{lrrr}
+\toprule
+Contrast & Estimate (pp) & Lower (pp) & Upper (pp) \\
+\midrule
+$D - M$ & $-0.0153$ & $-0.1023$ & $+0.0710$ \\
+$T - M$ & $+0.3976$ & $+0.2881$ & $+0.5051$ \\
+$D_t - T$ & $-0.0476$ & $-0.1359$ & $+0.0388$ \\
+$D_t - M$ & $+0.3499$ & $+0.2136$ & $+0.4846$ \\
+$D - T$ & $-0.4129$ & $-0.5513$ & $-0.2752$ \\
+\addlinespace
+$F' - M$ & $-0.0005$ & $-0.0533$ & $+0.0522$ \\
+$\text{Union} - M$ & $+0.0520$ & $+0.0160$ & $+0.0874$ \\
+$D - F'$ & $-0.0148$ & $-0.0978$ & $+0.0687$ \\
+$D - \text{Union}$ & $-0.0674$ & $-0.1443$ & $+0.0101$ \\
+\addlinespace
+$B_0 - M$ & $+1.8412$ & $+1.4126$ & $+2.2756$ \\
+$BB - B_0$ & $+0.0432$ & $-0.0349$ & $+0.1265$ \\
+$AB - M$ & $-0.0261$ & $-0.1022$ & $+0.0504$ \\
+$BA - B_0$ & $+0.0923$ & $+0.0114$ & $+0.1791$ \\
+\addlinespace
+$D - \texttt{remove\_gain}$ & $-0.0271$ & $-0.0972$ & $+0.0425$ \\
+$\texttt{cut\_ties} - M$ & $-0.0015$ & $-0.0897$ & $+0.0879$ \\
+\addlinespace
+$C - M$ & $+0.5032$ & $+0.0796$ & $+0.9316$ \\
+$C_{\text{at }M} - M$ & $-0.1598$ & $-0.2374$ & $-0.0805$ \\
+$M_{\text{at }C} - C$ & $+0.0566$ & $-0.0103$ & $+0.1237$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Multiplicity, tail trimming, and tie-truncation bounds}
+
+Across 19 contrasts (the 18 Dice contrasts plus native hit-rate difference), scaling each resampled mean deviation from its point estimate by its bootstrap standard deviation yields a 95th-percentile maximum absolute value of $2.908$, widening the $D - M$ range to $[-0.1439, +0.1133]\text{ pp}$ without correcting for post hoc selection. Trimming $\lceil 1\%\,n_c \rceil$ images per category (10 total) shifts $D - M$ to $-0.0653\text{ pp}$ (largest dropped), $+0.0506\text{ pp}$ (smallest dropped), and $+0.0009\text{ pp}$ (both tails).
+
+Arbitrarily truncating tied cells to complete the strictly higher mandatory cells up to $k$ total working-grid cells gives exact native Dice extrema by fractional programming. At fixed $v$, scoring tied cells by $2\mathrm{TP} - v \cdot \mathrm{area}$ selects the highest or lowest tied entries needed to reach $k$ cells, iterating $v$ to invariance while allowing component splits. Replacing only the 221 fallback cases of $D$ by any such tie truncation bounds the resulting truncated contrast relative to $M$ within $[-0.00888, +0.00648]\text{ pp}$, which contains $\texttt{cut\_ties} - M = -0.0015\text{ pp}$ whereas the original fallback contrast $D - M = -0.0153\text{ pp}$ lies below this range because reverting to $M$ can discard mandatory cells of $F \cup A$.
+
+\subsection{Runtime and normal-image footprint}
+
+On split 0 of the development A100 (1,202 images, 591 alarmed), single-image latency was synchronized after loading. Median and 95th-percentile times across all images are $33.00$ and $34.02\text{ ms}$ ($M$), $33.31$ and $34.49\text{ ms}$ ($T$), and $34.32$ and $48.07\text{ ms}$ ($D$), and on alarmed images $33.50$ and $34.06\text{ ms}$ ($M$) versus $47.19$ and $48.32\text{ ms}$ ($D$). Normal false alarms occur in $315/4{,}220$ evaluations across 85 images, with median flagged native areas of $3{,}966$ ($M$) and $3{,}973$ ($D$) pixels and 95th percentiles of $24{,}719$ ($M$) and $24{,}697$ ($D$) pixels.

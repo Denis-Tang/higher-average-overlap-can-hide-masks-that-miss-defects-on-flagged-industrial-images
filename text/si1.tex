@@ -1,0 +1,45 @@
+\section{Supplementary Note 1. Exact rank law and split sensitivity}
+
+\subsection{Setup and exact rank law}
+Consider a fixed pool of $2n$ ($n \ge 1$) observed normal images with finite real-valued score maps on a finite $8$-connected working grid of at least $25$ cells under strict thresholding above $\tau$. Each image $x$ has a finite deterministic critical value $v(x)$, the supremum of thresholds retaining at least one $8$-connected component of at least $25$ cells, so a non-empty alarm occurs at threshold $\tau$ if and only if $v(x) > \tau$. Order the pool descending as $v_1 \ge \dots \ge v_{2n}$ with a fixed, group-independent tie order.
+
+Split the pool uniformly at random into complementary labeled $n$-subsets $(A, B)$ among all $\binom{2n}{n}$ ordered splits. Under this fixed pooled order, let $R_A, R_B \in \{1,\dots,2n\}$ be the $r$-th smallest pooled ranks ($1 \le r \le n$) in $A$ and $B$, giving thresholds $\tau_A = v_{R_A}$ and $\tau_B = v_{R_B}$. Set $i = \min(R_A, R_B)$ and $j = \max(R_A, R_B)$, so disjointness forces $i < j$. In $\{1,\dots,i-1\}$, the subset reaching $i$ holds $r-1$ items and the other holds at most $r-1$, giving $r \le i \le 2r-1$. In $\{1,\dots,j-1\}$, the subset reaching $i$ holds at least $r$ items and the other holds exactly $r-1$, with its remaining $n-r$ items in $\{j+1,\dots,2n\}$, giving $2r \le j \le n+r$.
+
+\mathematicalclaim{Proposition 1}{For $r \le i \le 2r-1$ and $2r \le j \le n+r$, the joint law of $(i,j)$ and marginal law of $R_A$ (equally $R_B$) are
+\begin{equation}
+P(i,j) = \frac{2\binom{i-1}{r-1}\binom{j-i-1}{2r-1-i}\binom{2n-j}{n-r}}{\binom{2n}{n}}, \qquad
+P(R_A = k) = \frac{\binom{k-1}{r-1}\binom{2n-k}{n-r}}{\binom{2n}{n}} \quad (r \le k \le n+r).
+\end{equation}}
+
+\emph{Proof.} By label symmetry, $(R_A,R_B)=(i,j)$ and $(j,i)$ are disjoint and equinumerous (factor $2$). With $R_A=i$ and $R_B=j$, we have $i \in A$ and $j \in B$. Placing $r-1$ elements of $A$ in $\{1,\dots,i-1\}$ takes $\binom{i-1}{r-1}$ ways, leaving $i-r$ elements of $B$ there. Because $B$ has exactly $r-1$ elements before $j$, it takes $2r-1-i$ elements from $\{i+1,\dots,j-1\}$ in $\binom{j-i-1}{2r-1-i}$ ways and its remaining $n-r$ elements from $\{j+1,\dots,2n\}$ in $\binom{2n-j}{n-r}$ ways, fixing $A$. Dividing by $\binom{2n}{n}$ yields $P(i,j)$. Likewise, $R_A=k$ places $k \in A$, $r-1$ elements of $A$ before $k$, and $n-r$ after $k$, giving $P(R_A=k)$. $\square$
+
+\subsection{Alarm regimes and finite pools}
+For a test image with critical value $c$, let $h = |\{m \in \{1,\dots,2n\} \mid v_m \ge c\}|$. Because $v_m \ge c$ for $m \le h$ and $v_m < c$ for $m > h$, the alarm rule $c > v_k$ is equivalent to $k > h$, holding exactly under ties regardless of tie order. Given $(i,j)$, both subsets alarm when $h < i$, exactly one alarms when $i \le h < j$, and neither alarms when $h \ge j$. Marginally, $A$ alarms if and only if $R_A > h$, meaning $A$ draws fewer than $r$ items from $\{1,\dots,h\}$, so
+\begin{equation}
+P(R_A > h) = \sum_{m=0}^{r-1} \frac{\binom{h}{m}\binom{2n-h}{n-m}}{\binom{2n}{n}}
+\end{equation}
+with $\binom{a}{b}=0$ for $b>a$. Exhaustive enumeration over all $\binom{2n}{n}$ splits for $n=1,\dots,6$ ($1 \le r \le n$) verified the rank-pair counts for $P(i,j)$, the one-side probabilities $P(R_A=k)$ and $P(R_A>h)$, and the alarm criterion for both subsets on specific tied examples.
+
+At $n=39$ and $r=2$ ($2n=78$), $79$ of $80$ pools have all values distinct and one has $77$. The $76$ admissible pairs ($i \in \{2,3\}$, $j \in \{4,\dots,41\}$) place $98.58534\%$ of the mass on $j \le 10$. Both subsets alarm surely for $h \le 1$, both alarm at $h=2$ if and only if $i=3$ (probability $39/77$), simultaneous alarms cannot occur for $h \ge 3$, and exactly one subset alarms surely at $h=3$. Unlike the $2/40$ marginal exchangeability bound for a fresh normal image, this law reweights fixed $78$-image pools under fixed reference banks and score maps, without new trials or independent samples. Within each unit (one class and one allocation), all test images share one realized $(i,j)$, whereas different units need not share the same pair. For image-level Dice scores $D_A(x)$ and $D_B(x)$ at thresholds $\tau_A$ and $\tau_B$, label symmetry implies $\mathbb{E}[D_A(x)-D_B(x)]=0$. Ordering the two thresholds by rank as $v_i \ge v_j$ breaks this label-exchange symmetry between the two roles without guaranteeing strict inequality $v_i > v_j$ under ties or a nonzero expected Dice difference.
+
+\subsection{Integration conventions and sensitivities}
+Dice scores $D \in [0,1]$ take $D=0$ on empty output, and percentage-point (pp) values multiply $[0,1]$ quantities by $100$. Let $u \in \{1,\dots,80\}$ index units, $T_u$ be unit $u$'s defective test set, $I_{\text{both}}(x) = \mathbf{1}(h_x < i)$ indicate that both subsets alarm, and $|\Delta D(x)| = |D_A(x)-D_B(x)|$. Two conditional summaries differ in aggregation order. The ratio of expectations weighted equally over defective images within each unit and equally over all $80$ units,
+\begin{equation}
+\theta_{\text{ratio}} = \frac{\sum_{u=1}^{80} |T_u|^{-1} \sum_{x \in T_u} \mathbb{E}[I_{\text{both}}(x)|\Delta D(x)|]}{\sum_{u=1}^{80} |T_u|^{-1} \sum_{x \in T_u} \mathbb{E}[I_{\text{both}}(x)]},
+\end{equation}
+gives $100\,\theta_{\text{ratio}} = 8.8212\text{ pp}$ (archived split $10.1160\text{ pp}$). Computing each split's mean $|\Delta D(x)|$ over images in $T_u$ where both subsets alarm (every realized split has at least one such image in each of these $80$ units, so all denominators are strictly positive), then averaging over splits and equally across the $80$ units gives $100\,\theta_{\text{unit}} = 9.6647\text{ pp}$.
+
+Drawing two $39$-subsets independently from the same fixed pool (without replacement within each subset, overlap allowed across subsets) preserves $P(R_A)$ with joint law $P(R_A)P(R_B)$, reducing $100\,\theta_{\text{ratio}}$ to $5.9893\text{ pp}$. Under complementary splits, conditioning $100\,\theta_{\text{ratio}}$ on $i=2$ versus $i=3$ gives $12.1361\text{ pp}$ versus $5.9883\text{ pp}$, and on $j \le 6$ versus $j > 10$ gives $7.5451\text{ pp}$ versus $18.0864\text{ pp}$ (tail mass $1.41466\%$).
+
+Averaging Dice over $T_u$ within each unit $u$ before integration defines $\delta_u = \bar{D}_{u,B}-\bar{D}_{u,A}$ with $\mathbb{E}[\delta_u]=0$ and $\operatorname{Var}(\delta_u) = \sum_{i,j} P(i,j)\{\bar{D}_u(v_{u,j})-\bar{D}_u(v_{u,i})\}^2$, where $v_{u,1} \ge \dots \ge v_{u,78}$ are unit $u$'s ordered pool values and $\bar{D}_u(\tau) \in [0,1]$ is unit $u$'s mean Dice over $T_u$ at threshold $\tau$. Under hypothetical independence of splits across units, $\bar{\delta} = \frac{1}{80}\sum_{u=1}^{80}\delta_u$ has standard deviation
+\begin{equation}
+\operatorname{SD}_{\text{ind}}(\bar{\delta}) = \frac{1}{80}\sqrt{\sum_{u=1}^{80}\sum_{i,j} P(i,j)\big\{\bar{D}_u(v_{u,j})-\bar{D}_u(v_{u,i})\big\}^2} = 0.010551 = 1.0551\text{ pp},
+\end{equation}
+measuring spread of the finite distribution over fixed pools under that assumption without estimating population sampling error.
+
+\subsection{Marginal variance decomposition}
+For one uniform $n$-subset threshold on $D \in [0,1]$ with $D=0$ on empty output, let $s = P(R_A > h_x)$ and $\mu = \mathbb{E}[D \mid \text{alarm}]$. By the law of total variance,
+\begin{equation}
+\operatorname{Var}(D) = s(1-s)\mu^2 + s\operatorname{Var}(D \mid \text{alarm}),
+\end{equation}
+with both terms zero if $s=0$. Averaged equally over defective images within each class, over the $10$ allocations, and over the $8$ classes, these terms equal $0.008862$ and $0.003720$. These marginal components differ from the complementary split shares, where cases with both sides alarming account for $53.65\%$ of absolute discrepancy and $28.05\%$ of squared discrepancy.

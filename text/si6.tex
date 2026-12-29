@@ -1,0 +1,42 @@
+\section{Supplementary Note 6. Budget-matched readout and independent replay sensitivity}
+
+This note asks whether silent defective images still retain localized spatial ordering on the fixed development set. Two archived evidence sources are analyzed separately because they differ in hardware, selection rules, and record completeness.
+
+\subsection{A100 paired donor-recipient readout}
+
+On A100, allocations C and M share 95 normal images per split. Allocation C uses the initial 36 for the memory bank and calibrates the third-largest threshold on 59, whereas M uses 56 and calibrates the second-largest threshold on 39. Across 7,800 defective image-runs (780 images $\times$ 10 splits), only M emits in 549, only C in 284, both in 4,970, and neither in 1,997.
+
+All 833 one-sided runs (364 distinct images) are evaluated without prior hit conditioning. The emitting donor gives its $224 \times 224$ working-grid cell count $k$, and the silent recipient takes the top $k$ cells from its grayscale area-opening ranking. Cutoff ties revert the entire run to the donor mask. Excluding 53 tie fallbacks, which provide no recipient evidence, leaves 780 unambiguous runs (353 images), whereas treating all 53 fallbacks as failures yields 116/833 high-overlap hits. High-overlap contact requires working-grid IoU $\ge 0.5$ and native contact.
+
+Unambiguous recipient masks average 37.77\% own-label Dice alongside 38.51\% for donors (Table~\ref{tab-supp-note6-a100}). For the spatial control, each archived recipient mask is mapped to the native geometry of every other defective ground truth in the same category (81,755 pairs), averaging wrong-label Dice per readout before averaging across readouts (0.87\%). Restricting wrong targets to native areas within 0.5--2 times the true defect area (38,209 pairs) retains all 780 readouts and gives 1.05\% against the unchanged 37.77\% own-label mean. High-overlap contact hits a wrong label in 26 readouts and exclusively the own label in 103. Unweighted image-level averaging across the 353 images gives 38.09\% versus 0.87\% (315 positive, 21 negative, and 17 zero-difference ties). Excluding screw leaves 575 runs across 268 images, with unweighted run-level means of 35.87\% versus 1.00\% in Table~\ref{tab-supp-note6-a100} and image-level means of 36.66\% versus 0.99\%.
+
+To test whether the wrong-label control shows new localization information, the alarming donor map serves as a strong baseline. High-overlap contact occurs in 126 donor and 116 $k$-borrowing recipient cases (99 both, 17 recipient-only, 27 donor-only, 637 neither). All 116 recipient high-overlap cases arise under donor native contact. Among the 121 cases with zero donor native contact, 23 recipients make native contact, yet grid $\mathrm{IoU} \ge 0.5$ requires $k \in [g_{\mathrm{grid}}/2, 2g_{\mathrm{grid}}]$. Within these 121 cases, 37 are size-feasible and none achieve high-overlap contact. Across all 121 cases, mean native Dice is 4.56\% for the recipient evaluated against true ground truth, compared with 0.28\% under wrong labels. Across all 780 cases, 370 are size-feasible, while excluding screw leaves 575 cases (79 donor, 68 recipient, 59 shared high-overlap). Sharing an identical donor $k$, the same initial 36 normal images, and one fixed extractor strongly couples the outputs.
+
+This operation leaves alarm decisions unchanged, and the 1,997 mutually silent runs have no donor budget $k$. Overlap can also arise from donor selection, within-image correlation across splits, texture or location priors, and shared test images. Following Deng (2026, arXiv 2608.15090), this mismatched-label comparison serves as a spatial control baseline and is not a permutation test.
+
+\begin{table}[htbp]
+\centering
+\caption{A100 unambiguous paired donor-recipient readouts after excluding 53 tie fallbacks from 833 one-sided runs (conservative full-set high-overlap count 116/833). Own, wrong, and size-matched wrong columns report unweighted run-level mean native Dice (\%), and the last column lists image counts with positive versus negative image-level own minus wrong-label Dice excluding zero-difference ties.}
+\label{tab-supp-note6-a100}
+\tablefont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & Runs & & & Other & Own & Own Dice & Wrong & Matched & Image \\
+Subset & (images) & Contact & High & high & only & (\%) & (\%) & wrong (\%) & $+$ / $-$ \\
+\midrule
+All pairs & 780 (353) & 663 & 116 & 26 & 103 & 37.77 & 0.87 & 1.05 & 315 / 21 \\
+Donor M to C & 514 (272) & 436 & 70 & 10 & 66 & 36.55 & 0.75 & 0.85 & 240 / 19 \\
+Donor C to M & 266 (200) & 227 & 46 & 16 & 37 & 40.11 & 1.10 & 1.45 & 177 / 10 \\
+No screw & 575 (268) & 492 & 68 & 20 & 58 & 35.87 & 1.00 & 1.20 & 240 / 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{L4 independent sensitivity replay}
+
+In historical G4's second starting point (M(56/39) to C(36/59)), 234 runs had high-overlap M contact with zero native and grid TP under C. Four stored-threshold nested counts inferred 11 equal-working-grid-count high-overlap recoveries, 3 failures, and 220 undetermined (11--231/234). Batch A took 149 undetermined runs with empty initial O2 (same 36-image fit, last-39-only calibration), comprising 125 C runs at or below threshold and 24 above then fully area-filtered, leaving 71 batch B runs unexecuted. This biased selection does not represent all empty C runs. Across 68 images (5 repeat controls, 144 heatmaps), L4 replayed C on the fixed G4 batch A run list while borrowing M's working-grid count $k$. With original G4 heatmaps unsaved, none of the 54 rebuilt L4 banks matched bitwise (55,865 recorded discrepancies) or passed formal G4 acceptance, leaving 11--231/234 unchanged.
+
+Across the 149 batch A readouts, 147/149 make contact, 104/149 reach high-overlap contact on the primary grid, 100/149 reach it on the alternative grid, and 93/149 satisfy both grids. Averaging repeated runs within each image before weighting all 68 images equally yields a primary-grid high-overlap rate of $63.61\%$. Across the 144 deduplicated heatmaps under boundary tie breaking set worst for the true label and best for wrong labels, the corresponding counts are 142/144 for contact, 100/144 for primary-grid high overlap, 96/144 for alternative-grid high overlap, and 89/144 for both grids. In 15,796 same-class wrong-label comparisons on these 144 heatmaps, 13/144 heatmaps have at least one wrong label achieving high overlap, while 89/144 achieve high overlap for the true label with no wrong label doing so. Excluding the screw category leaves 77 corresponding cases, and 56/77 achieve high overlap.
+
+On the 149 preselected runs, sweeping all thresholds per L4 bank with fixed post-processing under at most 2, 3, or 4 alarms among the 59 normal calibration images and selecting the best threshold per bank post hoc using test labels yielded 0, 14, and 29 total high-overlap hits. This oracle ceiling provides no test false-positive guarantee.

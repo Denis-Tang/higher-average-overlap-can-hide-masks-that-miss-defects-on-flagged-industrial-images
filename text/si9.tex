@@ -1,0 +1,204 @@
+\section{Supplementary Note 9. Uncertainty and sensitivity to composition}
+
+\subsection{Finite-population resampling}
+The 80 units (10 per class) each fix a memory bank, 78 normal calibration scores, and test images. Exact averaging over all labeled $39+39$ complementary partitions carries zero Monte Carlo error, while intervals reflect separate uncertainty (Table~\ref{tab-supp-note-9}). Under exchange symmetry, the signed difference between A and B has zero expectation, and ordering partitions from stricter to looser threshold alters the post hoc question. Across the 780 defect images, 20,000 within-class resamples with replacement at original sizes (PCG64, seed 20261228) bundle all allocations, thresholds, and contrasts per image, and reapply equal class weights, recomputing ratios on each draw. These 95\% pointwise percentile intervals hold allocations and classes fixed under unknown physical independence, summarizing uncertainty within this set.
+
+\subsection{Sensitivity to category and allocation mix}
+Across all eight categories, the integrated net Dice change ($+2.412$ percentage points, pp) splits into $-2.612$ pp from prior common alarms and $+5.025$ pp from newly alarming images (Table~\ref{tab-supp-note-9}). This sign combination (net change $> 0$, common-alarm contribution $< 0$) appears in 3 of 8 single categories, 54 of 70 four-category subsets, 27 of 28 six-category subsets, and 8 of 8 leave-one-category-out subsets. Aggregating all eight categories within each allocation $d$ yields this sign pair in 10 of 10 allocations (net change $+0.395$ to $+4.072$ pp, common-alarm contribution $-3.365$ to $-1.830$ pp), while omitting any single allocation yields $+2.228$ to $+2.637$ pp. Because all allocations reuse the same test images and draw distinct normal pools from a common, reusable source, 10-of-10 agreement does not constitute independent replication. The two domains move in opposite net directions. MVTec AD gives $-1.002$ pp (95\% interval $[-1.910, -0.070]$ pp) with conditional common-alarm change $-5.978$ pp ($[-6.726, -5.231]$ pp), whereas VisA gives $+5.827$ pp ($[4.842, 6.831]$ pp) with conditional common-alarm change $-0.930$ pp whose interval ($[-1.905, 0.045]$ pp) spans zero.
+
+\subsection{Threshold-rank leverage}
+Holding each unit's 78 normal calibration scores, memory bank $F$, and heatmaps fixed, we mathematically reweight the single-calibration-set marginal distribution, an analysis distinct from C because C changes the memory-bank fit to 36 normal images. Replacing the second-largest of 39 draws without replacement with the third-largest of 59 draws lowers $S - \bar{B}$ from $8.045$ to $4.786$ pp, whereas $\bar{B} - C(g)$ rises from $21.883$ to $25.853$ pp. Actual mean Dice $\bar{D}$ changes from $35.802\%$ to $36.680\%$, and the pool-weighted normal-image alarm rate moves from $6.131\%$ to $6.196\%$. Deleting one identical rank (1 to 78, one at a time across all categories and allocations) before drawing 39 of 77 scores without replacement at the second-largest threshold gives $S - \bar{B}$ from $6.884$ pp (rank 1 or 2) to $9.448$ pp (rank 4) and $\bar{D}$ from $35.722\%$ to $36.775\%$. These algebraic reweightings summarize how the observed scores scale under alternative weights on the existing data.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact partition-integration estimates and uncertainty intervals across the 80 units. Integrated total, common, entry, and conditional effects average over all $39+39$ complementary calibration-score partitions, whereas the three crossed measures come solely from the two archived calibrations and their co-alarming subset without partition integration. Bounds and actual $\bar{D}$ follow the single-calibration marginal law. Intervals give the 2.5th and 97.5th percentiles from 20,000 paired image resamples that bundle all ten allocations per image. Leave-one-class-out ranges apply to the full set or each domain, and pp denotes percentage points.}
+\label{tab-supp-note-9}
+\tablefont
+\begin{tabular}{llccc}
+\toprule
+Measure & Unit & Estimate & 95\% interval & Leave-one-category range \\
+\midrule
+\multicolumn{5}{l}{\textit{All eight categories (MVTec AD and VisA)}} \\
+Integrated net Dice change & pp & $2.412$ & $[1.734, 3.099]$ & $[1.193, 4.112]$ \\
+Prior common-alarm contribution & pp & $-2.612$ & $[-3.007, -2.214]$ & $[-3.143, -1.559]$ \\
+Newly alarming contribution & pp & $5.025$ & $[4.555, 5.510]$ & $[4.198, 5.743]$ \\
+Conditional signed change (common alarms) & pp & $-3.963$ & $[-4.557, -3.360]$ & $[-4.454, -2.541]$ \\
+Conditional absolute change (common alarms) & pp & $8.821$ & $[8.466, 9.182]$ & $[8.390, 9.197]$ \\
+Cross co-alarm, row direction & pp & $10.171$ & $[9.739, 10.605]$ & $[9.309, 10.616]$ \\
+Cross co-alarm, column direction & pp & $1.274$ & $[1.151, 1.401]$ & $[1.033, 1.513]$ \\
+Cross co-alarm ratio (row/column) & ratio & $7.983$ & $[7.181, 8.904]$ & $[6.405, 10.033]$ \\
+Single-chain size gap ($S - \bar{B}$) & pp & $8.045$ & $[7.736, 8.358]$ & $[7.391, 8.510]$ \\
+Non-nesting spatial gap ($B_{\mathrm{size}} - B_*$) & pp & $0.832$ & $[0.744, 0.924]$ & $[0.744, 0.931]$ \\
+Actual mean Dice ($\bar{D}$) & \% & $35.802$ & $[34.219, 37.412]$ & $[30.986, 37.815]$ \\
+\midrule
+\multicolumn{5}{l}{\textit{MVTec AD (four categories)}} \\
+Integrated net Dice change & pp & $-1.002$ & $[-1.910, -0.070]$ & $[-4.777, 1.825]$ \\
+Conditional signed change (common alarms) & pp & $-5.978$ & $[-6.726, -5.231]$ & $[-7.072, -4.091]$ \\
+\midrule
+\multicolumn{5}{l}{\textit{VisA (four categories)}} \\
+Integrated net Dice change & pp & $5.827$ & $[4.842, 6.831]$ & $[4.119, 7.217]$ \\
+Conditional signed change (common alarms) & pp & $-0.930$ & $[-1.905, 0.045]$ & $[-1.276, -0.517]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overlap survival profiles and monotone weighting}
+
+For per-image native Dice $D$ on defective images (zero under silence, distinct from pixel pooling), define the strict exceedance probability $Q(t) = \Pr(D > t)$ for $0 \le t \le 1$. Because $D = \int_0^1 \mathbf{1}(D > t)\,dt$, finite category-weighted averaging yields $\mathbb{E}[D] = \int_0^1 Q(t)\,dt$, so $\Delta\bar{D} = \int_0^1 (Q_a(t) - Q_b(t))\,dt$. Relating overlap success curves to mean overlap follows visual-tracking work by \v{C}ehovin, Leonardis and Kristan (2016).
+
+\mathematicalclaim{Monotone utility dominance}{On a common finite ordered support $0 \le s_1 < \dots < s_m \le 1$, $\mathbb{E}[u(D_a)] \ge \mathbb{E}[u(D_b)]$ holds for all nondecreasing $u$ if and only if $Q_a(t) \ge Q_b(t)$ for all $t \in [0, 1]$.}
+
+Expanding $u(s_j) = u(s_1) + \sum_{r=1}^{j-1}(u(s_{r+1}) - u(s_r))$ and exchanging finite sums gives
+\[
+\mathbb{E}[u(D_a)] - \mathbb{E}[u(D_b)] = \sum_{r=1}^{m-1}\bigl(u(s_{r+1}) - u(s_r)\bigr)\bigl(Q_a(s_r) - Q_b(s_r)\bigr),
+\]
+establishing sufficiency because increments are nonnegative. Choosing $u_t(x) = \mathbf{1}(x > t)$ proves necessity. Consequently, if native contact drops ($Q_a(0) < Q_b(0)$) while $\Delta\bar{D} > 0$, right-continuity keeps $Q_a - Q_b$ negative near zero and the integral requires positive values somewhere on $(0, 1)$, though sign reversals need not be unique.
+
+Exact step integrals use all score knots, whereas plotted profiles show 102 thresholds ($0, 0.01, \dots, 1$ and $2/3$). Native contact sits at $t = 0$, and $D > 2/3$ holds if and only if native $\mathrm{IoU} > 1/2$ strictly, differing from main-text high overlap (working-grid $\mathrm{IoU} \ge 0.5$ with native contact). Both are post hoc examples. Pointwise 95\% ranges use 20,000 category-stratified paired image bootstraps holding all 10 allocations together, assuming neither physical independence nor transfer, while exact complementary loose$-$strict integrates shared rank pairs without redrawing. The descriptive envelopes extend $\pm 4.22864$ bootstrap standard deviations across the 19 contrasts and 102 thresholds, omitting zero-variation points (standard deviation $\le 10^{-12}$~pp) from the maximum.
+
+Exceedance probabilities shift in opposite directions in loose$-$strict ($+11.75$~pp at $t = 0$, $-3.01$~pp at $t = 2/3$, positive and negative areas $+3.13$ and $-0.72$~pp) and C$-$M ($-3.17$~pp at $t = 0$, $+2.44$~pp at $t = 2/3$, areas $+1.00$ and $-0.50$~pp), with envelopes excluding zero at both thresholds. In T$-$M, the $+0.76$~pp gain at $t = 2/3$ has an envelope $[-0.15, 1.66]$~pp containing zero (at $t = 0$, $-0.44$~pp, envelope $[-0.81, -0.07]$~pp). In D$-$M ($+0.12$~pp at $t = 0$, $-0.18$~pp at $t = 2/3$), small shifts do not support equivalence. Positive and negative areas of $Q_a - Q_b$ summarize the aggregate curve and remain distinct from paired individual-image losses.
+
+\subsection{Per-image alarm and contact decomposition}
+
+Each defective image-allocation pair is partitioned by alarm output and native contact ($u = |P \cap G| \ge 1$). Pairs are silent in both procedures (zero), alarm in one only (entry $\Delta D_{\mathrm{entry}} \ge 0$, including zero for non-contacting masks, and exit $\Delta D_{\mathrm{exit}} \le 0$), or alarm in both. Joint alarms split into newly contacted ($\Delta D_{\mathrm{found}} \ge 0$), lost contact ($\Delta D_{\mathrm{missed}} \le 0$), retained contact ($\Delta D_{\mathrm{retained}}$), and neither contacting (zero). Over the full defective-image denominator with equal category weight,
+\[
+\Delta \bar{D} = \Delta D_{\mathrm{entry}} + \Delta D_{\mathrm{exit}} + \Delta D_{\mathrm{found}} + \Delta D_{\mathrm{missed}} + \Delta D_{\mathrm{retained}}.
+\]
+On retained-contact pairs with native area $p$ and ground-truth area $g$, subtracting $D_b(g + p_b) = 2u_b$ from $D_a(g + p_a) = 2u_a$ yields $(g + \tilde{p})\Delta D + \tilde{D}\Delta p = 2\Delta u$, with $\Delta u = u_a - u_b$, $\Delta p = p_a - p_b$, $\tilde{p} = (p_a + p_b)/2$, and $\tilde{D} = (D_a + D_b)/2$. Dividing by the fixed denominator $g + \tilde{p}$ gives
+\[
+\Delta D = \frac{2\Delta u - \tilde{D}\Delta p}{g + \tilde{p}} = \frac{2\Delta u}{g + \tilde{p}} - \frac{\tilde{D}\Delta p}{g + \tilde{p}}.
+\]
+This fixed-denominator identity is symmetric accounting that neither isolates independent causal effects nor separates precision from localization, and its full-denominator averages in pp remain distinct from raw pixel counts.
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-image alarm, contact, and native Dice decomposition on the A100 archive (780 defective images, eight seen categories, 10 allocations each, category-equal pp over the full defective-image denominator). Additive Dice terms sum to net $\Delta\bar{D}$ up to rounding, and overlap plus area sums to retained Dice.}
+\label{tab:contactshift}
+\tablefont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l*{10}{r}@{}}
+\toprule
+ & \multicolumn{2}{c}{Rate shift (pp)} & \multicolumn{6}{c}{Additive Dice terms (pp)} & \multicolumn{2}{c}{Retained split (pp)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-9}\cmidrule(lr){10-11}
+Contrast & Alarm & Contact & Entry & Exit & Found & Missed & Retained & Net & Overlap & Area \\
+\midrule
+loose$-$strict & 12.316 & 11.749 & 5.025 & 0.000 & 0.147 & 0.000 & $-2.759$ & 2.412 & 4.980 & $-7.738$ \\
+T$-$M & 0.000 & $-0.441$ & 0.000 & 0.000 & 0.000 & $-0.043$ & 0.441 & 0.398 & $-1.678$ & 2.119 \\
+C$-$M & $-3.039$ & $-3.172$ & 1.354 & $-2.363$ & 0.038 & $-0.154$ & 1.628 & 0.503 & $-1.632$ & 3.260 \\
+D$-$M & 0.000 & 0.121 & 0.000 & 0.000 & 0.114 & $-0.099$ & $-0.030$ & $-0.015$ & $-0.028$ & $-0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:contactshift} shows three distinct patterns behind higher mean Dice. In loose$-$strict, a non-operational complementary split, alarm entry adds $+5.025$~pp (false alarms $+4.887$~pp on the 422 normal images) and outweighs retained-contact losses where area expansion exceeds overlap gain. In T$-$M, nested masks preserve every defective and normal alarm ($0.000$~pp false-alarm shift) while losing 36 contacts across 28 distinct defective images with zero gained contacts. In C$-$M, reallocating the same 95 normal training images as M from a 56/39 to a 36/59 fit-calibration split with $r = 2 \to 3$ alters both memory bank and cutoff, differing from pure recalibration on a fixed bank, lowering false alarms by $1.236$~pp and making exit losses exceed entry gains. Both T$-$M and C$-$M raise mean Dice because retained-contact area contraction offsets reduced true-positive overlap. The control D$-$M keeps M's alarms and working-grid count $k$ with negligible shifts. Across categories in C$-$M, omitting each category in turn keeps the contact shift negative ($-4.07$ to $-2.26$~pp) while net mean Dice crosses zero ($-0.001$ to $+1.41$~pp).
+
+\noindent\textbf{Coverage and threshold sensitivity.} Across 780 defective images with ten overlapping splits each (7,800 observations, including silent ones), counts are raw (distinct images in parentheses) and rates are category-equal. Among the 36 native pixel contact losses under $T - M$, baseline median intersection was 581 native pixels and median Dice 0.046 (25 $\le 0.10$, 1 $\ge 0.50$). Baseline masks still covered strictly more than half the pixels of at least one 8-connected native true component in 13 (11 images) and of the total true defect area in 8 (7 images).
+
+Across all 7,800 observations, losses under both criteria overlap with zero gains. Under the component criterion, 203 (154 images) fell from at least one qualifying component to none ($-2.424$ pp, unadjusted pointwise 95\% interval $-2.805$ to $-2.058$ pp, 20,000 paired within-category image resamples).
+
+Tightening cutoffs under T (the same bank's peak threshold with empty-mask fallback to M) adds $+0.3976$~pp native Dice while dropping 415 native 8-connected true-defect component observations (196 small, repeated across ten overlapping splits) from majority coverage, distinct from image-level native-contact loss. Under the whole-image criterion, 207 (160 images) lost above-half coverage ($-2.479$ pp), and continuous defect coverage changed $-1.996$ pp (all eight categories lower). Using native Dice $> 0.10$ instead of any native intersection gives a $T - M$ success-rate difference of $+0.011$ pp across all 7,800 observations (pointwise 95\% descriptive interval $[-0.205, +0.232]$ pp). Because nesting ($T \subseteq M$) forces non-positive coverage changes and these metrics omit excess area, such losses coexist with higher mean Dice.
+
+When mean overlap rises while fewer labeled regions are covered, preferring $T$ or $M$ depends on localization requirements. Let $D\in[0,1]$ be native per-image Dice (zero on silence), $Z_{\rm c}$ indicate native pixel contact, and $Z_{\rm r}$ indicate strictly over half of an 8-connected native ground-truth defect component marked. $Z_{\rm r}$ is stricter than $Z_{\rm c}$, not monotone in $D$, and unrecoverable from Dice alone. For $U_Z(w)=(1-w)D+wZ$ ($0\le w\le 1$, larger preferred), $\Delta=\mathbb{E}(D_T-D_M)>0$ and $L_Z=\mathbb{E}(Z_M-Z_T)>0$ yield crossing weight $w^*=\Delta/(\Delta+L_Z)$, favoring $T$ below and $M$ above (tied at $w^*$). This exploratory check uses category-equal means including silence, with identical image-level alarms on all images and no measured costs.
+
+Pooled $w^*$ is $0.474$ ($Z_{\rm c}$), $0.141$ ($Z_{\rm r}$), and $0.138$ for strictly over half the whole native defect union. Across 20,000 paired within-category image bootstraps (bundled splits, no normal-split redraw or selection correction, all interior), descriptive 95\% percentile intervals for $Z_{\rm c}$ and $Z_{\rm r}$ are $[0.350,0.611]$ and $[0.099,0.187]$, with leave-one-category-out ranges $0.329$--$0.561$ and $0.082$--$0.208$. MVTec AD gives $w^*=0.829$ ($Z_{\rm c}$) and $0.283$ ($Z_{\rm r}$), whereas VisA gives $0.172$ and $0.046$.
+
+At post hoc $w=1/4$, pooled \(\mathbb{E}(U_T-U_M)\) for $Z_{\rm c}$ and $Z_{\rm r}$ is $+0.188$ and $-0.308$ pp, yet $w=1/4$ lies outside both benchmark disagreement intervals. MVTec AD favors $T$ ($+0.447$, $+0.074$ pp) and VisA favors $M$ ($-0.071$, $-0.689$ pp) for both. This pooled sign change reflects opposite benchmark preferences that may vary under resampling.
+
+\subsection{Stratified marginal pairing bounds for gross overlap loss}
+
+Let $X, Y \in [0, 1]$ be baseline and comparison native-resolution Dice scores on defective images, with silent masks ($p = 0$) scored as $0$. Mean gross overlap loss on the full defective-image denominator is $L = \mathbb{E}[(X - Y)_+]$, where $(u)_+ = \max(u, 0)$. Because $(X - Y)_+ = \frac{1}{2}(|X - Y| + X - Y)$ and $\mathbb{E}[X - Y]$ depends only on the marginals, the lower bound is a standard one-dimensional coupling identity closely related to the $L_1$ Wasserstein formula of S. S. Vallender (1974).
+
+\mathematicalclaim{Stratified sharp pairing bounds for gross loss}{Let $\mathcal{S}$ partition the defective-image space into strata $s$ with original weights $\alpha_s > 0$ ($\sum_{s \in \mathcal{S}} \alpha_s = 1$) and conditional strict survival functions $Q_{X|s}(t) = \Pr(X > t \mid s)$ and $Q_{Y|s}(t) = \Pr(Y > t \mid s)$. Set $\ell_s(t) = \max(Q_{X|s}(t) - Q_{Y|s}(t), 0)$, $u_s(t) = \min(Q_{X|s}(t), 1 - Q_{Y|s}(t))$, $L_{\mathrm{low}}(\mathcal{S}) = \sum_{s \in \mathcal{S}} \alpha_s \int_0^1 \ell_s(t)\,dt$, and $L_{\mathrm{up}}(\mathcal{S}) = \sum_{s \in \mathcal{S}} \alpha_s \int_0^1 u_s(t)\,dt$. Every coupling preserving these stratum marginals satisfies, for all $t \in [0, 1)$,
+\[
+\sum_{s \in \mathcal{S}} \alpha_s \ell_s(t) \le \Pr(X > t \ge Y) \le \sum_{s \in \mathcal{S}} \alpha_s u_s(t),
+\]
+and
+\[
+L_{\mathrm{low}}(\mathcal{S}) \le \mathbb{E}[(X - Y)_+] \le L_{\mathrm{up}}(\mathcal{S}).
+\]
+Allowing fractional mass re-pairing within strata, one coupling attains the lower bound simultaneously for all $t \in [0, 1)$ and $L$, while a separate coupling attains the upper bound simultaneously for all $t \in [0, 1)$ and $L$. Any refinement $\mathcal{S}'$ of $\mathcal{S}$ yields nested intervals $[L_{\mathrm{low}}(\mathcal{S}'), L_{\mathrm{up}}(\mathcal{S}')] \subseteq [L_{\mathrm{low}}(\mathcal{S}), L_{\mathrm{up}}(\mathcal{S})]$, with identical nesting at every $t \in [0, 1)$.}
+
+\noindent\textit{Proof.} Because $(x - y)_+ = \int_0^1 \mathbf{1}\{x > t \ge y\}\,dt$ on $[0, 1]^2$, Tonelli's theorem gives $\mathbb{E}[(X - Y)_+ \mid s] = \int_0^1 \Pr(X > t \ge Y \mid s)\,dt$. Intersection bounds on $\{X > t\}$ and $\{Y \le t\}$ yield $\ell_s(t) \le \Pr(X > t \ge Y \mid s) \le u_s(t)$, and weighting by $\alpha_s$ and integrating over $[0, 1]$ prove both displays. For sharpness with atoms, set $F_{Z|s}(t) = 1 - Q_{Z|s}(t)$ and $F_{Z|s}^{-1}(u) = \inf\{z \in [0, 1] \mid F_{Z|s}(z) \ge u\}$ on $(0, 1)$. Right-continuity gives $F_{Z|s}^{-1}(u) \le t$ if and only if $u \le F_{Z|s}(t)$, respecting all atoms. Draw $U \sim \mathrm{Unif}(0, 1)$ independent of $s$. Conditional quantile pairing $X^* = F_{X|s}^{-1}(U)$ and $Y^* = F_{Y|s}^{-1}(U)$ preserves both marginals and gives $\Pr(X^* > t \ge Y^* \mid s) = \Pr(F_{X|s}(t) < U \le F_{Y|s}(t)) = \ell_s(t)$ for every $t \in [0, 1)$, attaining all lower bounds simultaneously. Reversing to $Y^\dagger = F_{Y|s}^{-1}(1 - U)$ preserves the marginal of $Y$ and gives $\Pr(X^* > t \ge Y^\dagger \mid s) = \Pr(U > F_{X|s}(t)\ \text{and}\ U \ge Q_{Y|s}(t)) = 1 - \max(F_{X|s}(t), Q_{Y|s}(t)) = u_s(t)$ for every $t \in [0, 1)$, separately attaining all upper bounds simultaneously. Because every coupling honoring $\mathcal{S}'$ also honors $\mathcal{S}$, intervals nest monotonically.\hfill$\square$
+
+Table~\ref{tab-marginal-pairing} uses actual marginal weights under equal weighting across 8 categories (4 MVTec AD, 4 VisA) and 10 normal allocations over 780 defective images (422 normal images assessed separately), integrating exactly across all empirical survival knots rather than the 102 plotted points. Loose$-$strict integrates 76 weighted ordered second-rank threshold pairs per image-allocation (one shared rank pair per category-allocation), while $C-M$, $T-M$, and $D-M$ have one observed pair per image-allocation. Gross Dice deficit (observed minus lower bound) and forced share (lower bound over observed loss, undefined at zero observed loss) accompany contact ($t = 0$) and high-overlap ($t = 2/3$) bounds.
+
+\begin{table}[!ht]
+\centering
+\caption{Exact stratified marginal pairing bounds for mean gross native-resolution overlap loss (percentage points, pp) across the frozen 8-category development panel. Strata are weighted by original mass under equal category weighting and equal weight across the 10 overlapping normal allocations per defective image. All integrals are evaluated exactly over every empirical survival knot. Contact loss corresponds to $t = 0$ and high-overlap loss to $t = 2/3$. Deficit equals observed gross Dice loss minus the lower bound, and Share equals lower bound divided by observed gross Dice loss.}
+\label{tab-marginal-pairing}
+\tablefont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Gross Dice (pp)} & \multicolumn{2}{c}{Contact, $t=0$ (pp)} & \multicolumn{2}{c}{High, $t=2/3$ (pp)} & & \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Stratum scope & Lower & Upper & Lower & Upper & Lower & Upper & Deficit (pp) & Share (\%) \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Loose minus strict (76 weighted threshold pairs per image-allocation)}} \\
+Panel & 0.7176 & 26.5561 & 0.0000 & 25.0071 & 3.0147 & 23.2425 & 3.4963 & 17.0300 \\
+Category & 2.2414 & 20.7740 & 0.0000 & 22.0561 & 4.6603 & 19.3781 & 1.9725 & 53.1909 \\
+Image & 3.6832 & 7.0044 & 0.0000 & 3.5639 & 6.6707 & 10.4946 & 0.5307 & 87.4056 \\
+Image--allocation & 4.1516 & 4.3456 & 0.0000 & 0.0000 & 7.5072 & 7.8240 & 0.0623 & 98.5217 \\
+Observed & 4.2139 & 4.2139 & 0.0000 & 0.0000 & 7.6069 & 7.6069 & 0.0000 & 100.0000 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{Reallocation ($C-M$, one observed pair per image-allocation)}} \\
+Panel & 0.4991 & 27.5828 & 3.1719 & 33.2581 & 0.0000 & 19.8986 & 3.6241 & 12.1037 \\
+Category & 1.1495 & 20.9414 & 3.6156 & 29.0985 & 0.4546 & 15.0574 & 2.9736 & 27.8799 \\
+Image & 2.5019 & 7.8431 & 4.5628 & 10.7146 & 2.0432 & 7.7520 & 1.6213 & 60.6777 \\
+Image--allocation & 4.1232 & 4.1232 & 6.2270 & 6.2270 & 3.9665 & 3.9665 & 0.0000 & 100.0000 \\
+Observed & 4.1232 & 4.1232 & 6.2270 & 6.2270 & 3.9665 & 3.9665 & 0.0000 & 100.0000 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{Matched-alarm tightening and fallback ($T-M$, one observed pair per image-allocation)}} \\
+Panel & 0.0217 & 27.0389 & 0.4409 & 30.5271 & 0.0000 & 19.8986 & 0.6554 & 3.1980 \\
+Category & 0.2152 & 21.2566 & 0.4409 & 27.5334 & 0.1585 & 15.8708 & 0.4619 & 31.7781 \\
+Image & 0.5836 & 8.4915 & 0.4409 & 10.3204 & 0.8213 & 8.7097 & 0.0934 & 86.1983 \\
+Image--allocation & 0.6770 & 0.6770 & 0.4409 & 0.4409 & 0.9717 & 0.9717 & 0.0000 & 100.0000 \\
+Observed & 0.6770 & 0.6770 & 0.4409 & 0.4409 & 0.9717 & 0.9717 & 0.0000 & 100.0000 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{Fixed-alarm reranking ($D-M$, one observed pair per image-allocation)}} \\
+Panel & 0.0616 & 27.0665 & 0.0000 & 29.9651 & 0.1828 & 19.8986 & 0.4307 & 12.5131 \\
+Category & 0.1168 & 21.4792 & 0.0594 & 27.1709 & 0.2526 & 16.3074 & 0.3755 & 23.7183 \\
+Image & 0.3992 & 8.7328 & 0.3879 & 10.1409 & 0.6528 & 9.2531 & 0.0930 & 81.1014 \\
+Image--allocation & 0.4922 & 0.4922 & 0.4619 & 0.4619 & 0.7783 & 0.7783 & 0.0000 & 100.0000 \\
+Observed & 0.4922 & 0.4922 & 0.4619 & 0.4619 & 0.7783 & 0.7783 & 0.0000 & 100.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Table~\ref{tab-marginal-pairing}, panel marginals leave wide ambiguity across all contrasts, whereas image and image--allocation conditioning tighten intervals sharply and collapse single-pair contrasts to observed losses. Sharpness holds under the relaxation permitting arbitrary fractional re-pairing within strata, though mass splitting is not needed in every case. This scalar relaxation ignores mask geometry, threshold nestedness, shared allocation dependencies, and the fixed DINOv2-B memory bank $F$.
+
+\subsection{Retrospective conditioning on observed alarm outcomes}
+
+To test whether localization shifts vanish at matched alarms, we condition retrospectively on test outputs. Eight categories (four MVTec AD, four VisA) and ten overlapping normal allocations form 80 equal-weight ($1/80$) units, with loose$-$strict averaging 76 weighted rank pairs per unit across complementary 39/39 normal splits under one shared threshold pair.
+
+Four restrictions retain all pairs, equal normal counts, equal counts separately on normal and defective sets, or identical image-wise alarm decisions on every test image, renormalizing original unit-by-rank weights to $100\%$. Monotonic thresholds on one score map make equal both counts imply identical decisions in loose$-$strict, whereas $C-M$ compares distinct maps whose counts can match despite opposing image-wise changes. In $T-M$ and $D-M$, all 80 units already share identical decisions, retaining $100\%$ weight and unchanged metrics ($+0.398$~pp Dice, 36 lost contacts in 28 defective images for $T-M$).
+
+\clearpage
+\begin{table}[!ht]
+\centering
+\tablefont
+\caption{\textbf{Retrospective alarm-matched sensitivity analysis on test outcomes.} Retained subsets renormalize original unit-by-rank weights across surviving pairs. Metric columns show percentage-point (pp) shifts in normal false-alarm rate, defective alarm rate, mean Dice $\bar{D}$, contact $Q(0)$, high-overlap rate $Q(2/3)$, and class-equal mean Dice averaged equally across supported categories (Class-eq.\ $\bar{D}$). Units count distinct category--allocation pairs (out of 80) with positive retained weight. The largest conditional category share (Max share) belongs to VisA cashew for loose$-$strict under equal normal count and to MVTec AD bottle in all other restricted rows (all eight categories tie at $12.5\%$ when unselected).}
+\label{tab-supp-alarm-cond}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & Wt. & & & Max & \multicolumn{6}{c}{Conditional shift (pp)} \\
+\cmidrule(l){6-11}
+Restriction & (\%) & Cats & Units & share (\%) & False alarm & Def.\ alarm & $\bar{D}$ & $Q(0)$ & $Q(2/3)$ & Class-eq.\ $\bar{D}$ \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Loose--strict (76 weighted rank pairs per unit, 80 units)}} \\
+All (unselected) & 100.00 & 8 & 80 & 12.5 & $+4.89$ & $+12.32$ & $+2.41$ & $+11.75$ & $-3.01$ & $+2.41$ \\
+Equal normal count & 29.63 & 8 & 50 & 18.9 & $0.00$ & $+4.84$ & $+0.88$ & $+4.66$ & $-1.97$ & $+0.72$ \\
+Equal both counts & 9.36 & 6 & 17 & 56.3 & $0.00$ & $0.00$ & $-2.49$ & $+0.12$ & $-5.66$ & $-1.05$ \\
+Identical decisions & 9.36 & 6 & 17 & 56.3 & $0.00$ & $0.00$ & $-2.49$ & $+0.12$ & $-5.66$ & $-1.05$ \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{$C-M$ ($36/59$ versus $56/39$ normal split, 80 units)}} \\
+All (unselected) & 100.00 & 8 & 80 & 12.5 & $-1.24$ & $-3.04$ & $+0.50$ & $-3.17$ & $+2.44$ & $+0.50$ \\
+Equal normal count & 31.25 & 7 & 25 & 20.0 & $0.00$ & $-2.68$ & $-0.80$ & $-2.78$ & $+1.17$ & $-0.48$ \\
+Equal both counts & 7.50 & 2 & 6 & 83.3 & $0.00$ & $0.00$ & $+2.51$ & $0.00$ & $+5.74$ & $+1.69$ \\
+Identical decisions & 3.75 & 1 & 3 & 100.0 & $0.00$ & $0.00$ & $-1.51$ & $0.00$ & $-4.23$ & $-1.51$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab-supp-alarm-cond} shows that \emph{post hoc} conditioning on realized test outcomes alters magnitudes and signs in loose$-$strict and $C-M$. Because such conditioning also shrinks retained support and skews category balance, these conditioned figures do not estimate cost-matched performance.

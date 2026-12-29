@@ -1,0 +1,53 @@
+\section{Supplementary Note 12. Cross-archive analysis of calibration contrasts}
+
+We recalculated all 25 historical archive combinations post hoc on their $224 \times 224$ working grids under fixed 25-cell component filtering. Each combination contrasts unfiltered per-image peak calibration against post-filter component-critical calibration while keeping output filtering unchanged, producing nested masks from strict peak to loose component thresholds. The archive covers 2,133 category-seed cells and 221,630 repeated defective observations before excluding nine observations whose ground-truth masks vanish under OpenCV working-grid resampling. Core spans 27 categories across five seeds (2,458 defects per seed), five backbones, and stratified (B) or global (G) banks. Real-A, Real-B, and Real-C test three normal pools on the same 15 Real-IAD C1 categories across three seeds (2,128 defects per seed after removing three originally empty masks), two backbones, and both banks. Trained covers 27 categories across three seeds for three implementations (Supplementary Note~7). Memory-bank archives use Pillow projection and trained archives use OpenCV projection. OpenCV nearest-neighbor resampling shrinks one VisA \texttt{macaroni1} mask to zero across all three trained implementations and three seeds (nine observations), which are omitted solely here (leaving 221,621 observations) without altering other archived results.
+
+Metrics follow Supplementary Note~11. For each defect alarming under both rules, let $D_i$ and $D_j$ denote stricter and looser Dice, $q$ the looser area, and $g$ the ground-truth area on the evaluation grid. Freely placing $q$ cells gives the ceiling $V = 2\min(q, g)/(q + g)$. Conditional losses and minimum drops average $(D_i - D_j)_+$ and $(D_i - V)_+$ over all common alarms, including unchanged and improving pairs, with size-floor share of positive declines $100 \times \mathrm{minimum}/\mathrm{losses}$ (\%) whenever conditional losses are positive (a one-sided decline ratio that does not imply negative common-alarm or net change). Entry and common-alarm terms average Dice changes over all non-empty defects and sum to net change, whereas conditional means renormalize over common alarms after equal category-seed and per-image weighting, separating conditional shift from common-alarm shift. Each metric uses areas, overlaps, and Dice on its own grid, distinct from the native-grid 64.06\% fixed-$k$ cell-budget floor share in Supplementary Note 11.
+
+Table~\ref{tab:historic-drops} reports all 25 historical rows. Switching from peak to component calibration yields a negative common-alarm shift in 23 rows, leaving Trained RD4AD-style WRN50 ($+0.295$~pp common, $+1.164$~pp net) and Trained SimpleNet-style WRN50 ($+0.024$~pp common, $+0.231$~pp net) as the two positive exceptions. Six rows, all in Core, pair positive net change with negative common-alarm shift, while 17 are negative on both. Size-floor shares of positive declines span 52.69\% (Core B R18) to 79.32\% (Real-A G DINO-B), remaining above 56\% even in the two trained WRN50 rows whose common-alarm and net shifts are positive. All comparisons remain within each method on previously examined historical records. Because the underlying data overlap, these 25 rows do not form independent replicates.
+
+To separate grid projection from calibration contrast, we recomputed these metrics on frozen A100 images across native resolution and both working-grid nearest-neighbor resamplings of the same annotation (Pillow and OpenCV, excluded from Table~\ref{tab:historic-drops}). Changing only the grid alters this size-floor share minimally. For complementary 39/39 strict-to-loose splits, the integrated share is 90.39\% natively, 90.46\% under Pillow, and 90.31\% under OpenCV (92.14\%, 92.22\%, and 92.00\% on the observed split). Changing the contrast shifts the share substantially. Under archived $T$-to-$M$ calibration, where $T$ calibrates on subset-$A$ peaks and falls back to $M$ on 227 empty masks, the native share drops to 68.21\% (68.53\% Pillow, 67.83\% OpenCV), with $-0.398$~pp net change and $-0.545$~pp conditional shift across 72.92\% common alarms. Using those 227 saved fallback flags algebraically without rerunning any model reconstructs peak-to-component calibration by zeroing their peak Dice and moving the nonempty fallback cases from common alarms to entry ($+0.759$~pp entry, $-0.398$~pp unconditional common-alarm shift, $+0.362$~pp net). Because removing equal-mask fallback cases leaves both positive-decline numerators unchanged while shrinking the common-alarm weight denominator, conditional shift, conditional losses, and conditional minimum drops grow in magnitude whereas the size-floor share cancels that denominator and remains invariant at 68.21\% natively (68.53\% Pillow, 67.83\% OpenCV).
+
+\begin{table}[!htbp]
+\centering
+\caption{Post hoc peak-to-component calibration recalculation across all 25 historical archive combinations on $224 \times 224$ working grids. Columns report unweighted raw common-alarm counts ($N_{\mathrm{com}}$), entry, common-alarm, and net Dice shifts (pp, normalized over all non-empty working-grid defects), conditional mean positive drops (Losses, pp) and size-bound minimum drops (Min., pp) over all common alarms, and the size-floor share of positive declines ($100 \times \mathrm{Min.}/\mathrm{Losses}$, \%, computed before rounding). Category-seed cells receive equal weight and images within each cell receive equal weight before global conditional renormalization over common alarms. Trained rows omit three observations per implementation where OpenCV resampling zeroed one VisA \texttt{macaroni1} mask (nine total).}
+\label{tab:historic-drops}
+\tablefont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Source (method, backbone) & $N_{\mathrm{com}}$ & Entry & Common & Net & Losses & Min. & Share \\
+ & & (pp) & (pp) & (pp) & (pp) & (pp) & (\%) \\
+\midrule
+Core, B, ConvNeXt & 8,394 & 0.068 & $-0.042$ & $+0.026$ & 0.397 & 0.220 & 55.39 \\
+Core, B, DINO-B & 9,891 & 0.517 & $-0.498$ & $+0.019$ & 1.346 & 0.918 & 68.17 \\
+Core, B, DINO-S & 9,845 & 0.505 & $-0.656$ & $-0.151$ & 1.657 & 1.213 & 73.19 \\
+Core, B, R18 & 9,667 & 0.129 & $-0.096$ & $+0.033$ & 0.523 & 0.275 & 52.69 \\
+Core, B, WRN50 & 9,718 & 0.083 & $-0.162$ & $-0.078$ & 0.486 & 0.270 & 55.64 \\
+Core, G, ConvNeXt & 8,456 & 0.088 & $-0.051$ & $+0.037$ & 0.391 & 0.218 & 55.73 \\
+Core, G, DINO-B & 10,000 & 0.544 & $-0.531$ & $+0.013$ & 1.391 & 0.954 & 68.57 \\
+Core, G, DINO-S & 9,848 & 0.407 & $-0.618$ & $-0.211$ & 1.580 & 1.158 & 73.28 \\
+Core, G, R18 & 9,652 & 0.097 & $-0.093$ & $+0.004$ & 0.518 & 0.277 & 53.39 \\
+Core, G, WRN50 & 9,797 & 0.078 & $-0.167$ & $-0.088$ & 0.467 & 0.254 & 54.33 \\
+\addlinespace
+Real-A, B, DINO-B & 4,630 & 0.839 & $-0.902$ & $-0.063$ & 2.050 & 1.547 & 75.44 \\
+Real-A, B, WRN50 & 4,292 & 0.188 & $-0.268$ & $-0.080$ & 0.627 & 0.431 & 68.71 \\
+Real-A, G, DINO-B & 4,665 & 0.600 & $-0.944$ & $-0.344$ & 2.168 & 1.719 & 79.32 \\
+Real-A, G, WRN50 & 4,290 & 0.111 & $-0.243$ & $-0.132$ & 0.589 & 0.397 & 67.39 \\
+\addlinespace
+Real-B, B, DINO-B & 5,051 & 0.482 & $-1.017$ & $-0.535$ & 1.953 & 1.470 & 75.23 \\
+Real-B, B, WRN50 & 5,070 & 0.139 & $-0.306$ & $-0.167$ & 0.594 & 0.404 & 67.97 \\
+Real-B, G, DINO-B & 5,047 & 0.377 & $-0.969$ & $-0.592$ & 1.904 & 1.472 & 77.31 \\
+Real-B, G, WRN50 & 5,004 & 0.146 & $-0.296$ & $-0.150$ & 0.552 & 0.386 & 69.87 \\
+\addlinespace
+Real-C, B, DINO-B & 4,690 & 0.634 & $-0.790$ & $-0.156$ & 2.000 & 1.465 & 73.21 \\
+Real-C, B, WRN50 & 4,568 & 0.216 & $-0.249$ & $-0.033$ & 0.633 & 0.459 & 72.51 \\
+Real-C, G, DINO-B & 4,622 & 0.644 & $-0.794$ & $-0.150$ & 1.993 & 1.481 & 74.33 \\
+Real-C, G, WRN50 & 4,554 & 0.227 & $-0.256$ & $-0.029$ & 0.597 & 0.402 & 67.36 \\
+\addlinespace
+Trained, RD4AD-style, WRN50 & 3,354 & 0.869 & $+0.295$ & $+1.164$ & 1.220 & 0.698 & 57.21 \\
+Trained, SimpleNet-style, DINO-B & 5,805 & 0.416 & $-0.654$ & $-0.238$ & 1.477 & 1.121 & 75.91 \\
+Trained, SimpleNet-style, WRN50 & 4,391 & 0.206 & $+0.024$ & $+0.231$ & 0.662 & 0.376 & 56.79 \\
+\bottomrule
+\end{tabular}
+\end{table}

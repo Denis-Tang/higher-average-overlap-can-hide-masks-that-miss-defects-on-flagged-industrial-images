@@ -1,0 +1,40 @@
+\section{Supplementary Note 10. Bounds with unknown defect identities}
+
+This retrospective check evaluates the fixed development set of $N = 1202$ images ($780$ defective and $422$ normal). The unknown-identity calculation uses only predicted native pixel areas, the 39-of-78 marginal weights, archived defect counts, and image category labels for category-macro bounds. Because those category totals come from archived records and defect-status labels were already known to the investigators, this calculation is a retrospective bound check on seen data. Its sole role is one-sided screening of unattainable targets.
+
+Assume each hypothetical defective image $i$ has one nonempty unknown ground-truth mask on its native grid shared across all ten bank allocations $d$ and threshold indices $\ell$, with expected Dice $\bar{D}_i$ under equal-weight allocations and the 39-of-78 single-calibration marginal law. By Supplementary Notes 2 and 3, when at least one positively weighted mask is nonempty, $B_{\mathrm{size},i} = \max_{h \ge 1} C_i(h)$ is attained at some positive predicted area $p_{d\ell}$ with positive weight, and otherwise $B_{\mathrm{size},i} = 0$. Every pool image satisfies $B_{\mathrm{size},i} \le \bar{B}_i \le S_i$, and every defective image with nonempty ground truth additionally satisfies $\bar{D}_i \le B_{\mathrm{size},i}$, where $S_i$ uses only non-silence, $\bar{B}_i$ lets each chain pick its own area, and $B_{\mathrm{size},i}$ enforces one shared unknown area.
+
+\mathematicalclaim{Unknown-identity bounds}{Fix one bound family $u_i \in \{S_i, \bar{B}_i, B_{\mathrm{size},i}\}$ across all $N$ images and sort $u_{(1)} \ge \dots \ge u_{(N)}$. For $1 \le K \le N$ unknown defective images $\mathcal{D}$, their equal-image mean satisfies $K^{-1}\sum_{i \in \mathcal{D}} \bar{D}_i \le \bar{u}(K) = K^{-1}\sum_{j=1}^{K} u_{(j)}$, and $1 \le K_0 \le K \le N$ implies $\bar{u}(K) \le \bar{u}(K_0)$. With known category image counts $N_c$ and defect counts $1 \le K_c \le N_c$, averaging the $K_c$ largest values per category equally across categories bounds the category-macro mean. If $r(t) = |\{i \mid u_i < t\}|$ over all $N$ images, at least $\max(0, r(t) - (N - K))$ defective images have $\bar{D}_i < t$.}
+
+\noindent\textit{Proof.} Since $\bar{D}_i \le u_i$, any $K$-subset mean cannot exceed the top-$K$ mean $\bar{u}(K)$, which is nonincreasing in $K$. Applying the same sorting per category yields the category-macro bound. At most $N - K$ images with $u_i < t$ are normal, leaving at least $r(t) - (N - K)$ defective images with $\bar{D}_i \le u_i < t$. \hfill$\square$
+
+Under the area-only relaxation for $B_{\mathrm{size}}$ that allows reshaping each prediction mask on its native grid while keeping areas $p_{d\ell}$ fixed, fix any pixel ordering per image, set each prediction mask $P_{d\ell}$ to the first $p_{d\ell}$ pixels, and set the nonempty ground truth to the first $h$ pixels at an optimal positive integer $h$ (or $h = 1$ when all masks are empty). Every per-condition volumetric bound at $h$ and therefore $B_{\mathrm{size},i}$ attains equality simultaneously. Because image layouts and defective identities can be chosen freely under this relaxation, the relaxed top-$K$ and per-category top-$K_c$ bounds for $B_{\mathrm{size}}$ are attainable, whereas fixing the actual observed prediction masks, their spatial overlap across allocations, grid structure, or connectivity can keep the exact ground-truth optimum strictly below $B_{\mathrm{size}}$. The count $\min(K, r(t))$ upper-bounds only defective images certified below $t$ by $u_i < t$, whereas total failing defects with $\bar{D}_i < t$ can still reach $K$ because defects with $u_i \ge t$ may also fail.
+
+\subsection{Frozen-pool results}
+
+At $K = 780$, equal-image pooled upper bounds are $73.0340\%$ ($S$), $64.4522\%$ ($\bar{B}$), and $60.9698\%$ ($B_{\mathrm{size}}$). Because each bound picks its own most favorable subset, differences between them do not represent an area loss on fixed images. Along the full $K$ curve, pooled $B_{\mathrm{size}}$ drops below the retrospective illustration $t = 2/3$ once $K \ge 706$ ($0.6667551$ at $K = 705$, $0.6659805$ at $K = 706$), whereas $S$ alone drops below $2/3$ only once $K \ge 857$. With known category counts (MVTec AD bottle $63$, capsule $109$, carpet $89$, screw $119$, and $100$ in each of the four VisA categories) and unknown identities, category-macro bounds are $74.5773\%$ ($S$), $66.1319\%$ ($\bar{B}$), and $62.7545\%$ ($B_{\mathrm{size}}$).
+
+For a single mask, Dice $= 2/3$ corresponds to IoU $= 0.5$, yet mean Dice cannot be read as mean IoU or as a pass rate. For example, achieving IoU $= 1$ with probability $0.6$ and $0$ otherwise yields mean IoU $0.6 > 1/2$ while mean Dice is $0.6 < 2/3$. Supplementary Table~\ref{tab:hidden} reports individual-image failure counts, distinct from pooled and category-macro averages, at retrospective targets.
+
+\begin{table}[!htbp]
+\centering
+\caption{Images with individual mean Dice or upper bound strictly below retrospective target $t$ under unknown identities ($N = 1202$, $K = 780$) and on the $780$ known defects. Here $B_* = \max_{h \ge 1} H(h)$ denotes the unnested bound optimum from Supplementary Notes 2 and 3 computed numerically with search tolerance $10^{-10}$ (all reported values lie more than $10^{-8}$ from $t$, without strict floating-point or global-optimality certification), $C(g)$ and $H(g)$ evaluate the corresponding bounds at true defect area $g$ (so $B_*$ and $C(g)$ are not ordered pointwise), and $\bar{D}$ is the realized-mask cross-bank mean Dice under the exact 39-of-78 marginal law.}
+\label{tab:hidden}
+\tablefont
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Unknown identities ($B_{\mathrm{size}}$)} & \multicolumn{7}{c}{Known defects ($K = 780$, count $< t$)} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-10}
+Target $t$ & Pool $< t$ & Min.\ defects $< t$ & $S$ & $\bar{B}$ & $B_{\mathrm{size}}$ & $B_*$ & $C(g)$ & $H(g)$ & $\bar{D}$ \\
+\midrule
+$1/2$ & 690 & 268 & 234 & 256 & 279 & 285 & 467 & 470 & 547 \\
+$2/3$ & 775 & 353 & 273 & 319 & 359 & 371 & 616 & 621 & 666 \\
+$4/5$ & 880 & 458 & 318 & 409 & 460 & 469 & 712 & 714 & 746 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limitations and counterexamples}
+
+Two limitations preclude using these bounds for performance evaluation or model selection. Among the $775$ pool images with $B_{\mathrm{size}} < 2/3$, $416$ are normal. The lower bound $353$ approaches $359$ mainly because defect prevalence is high and normal images rarely alarm, without identifying defective cases. On the same $1202$ predictions, knowing only $K \le 427$ reduces the $t = 2/3$ lower bound to $0$. Finally, consider four images (two defective, two normal) where a predictor outputs one identical nonempty false-positive mask on both normal images across all conditions while staying silent on both defective images. At $K = 2$, the optimistic bound reaches $100\%$ for $S$, $\bar{B}$, and $B_{\mathrm{size}}$, while true defective mean Dice is $0$.

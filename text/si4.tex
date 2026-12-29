@@ -1,0 +1,57 @@
+\section{Supplementary Note 4. Crossed design analysis and shell increments}
+
+The decompositions below evaluate 780 defective images across 10 normal-image allocations, giving 7,800 image-allocations across eight equally weighted categories (four from MVTec AD and four from VisA). In each allocation $d \in \{1,\dots,10\}$, the 56-image DINOv2-B bank $F$ and its score map remain fixed, while the remaining 78 normal calibration images split into disjoint 39-image halves $A$ and $B$.
+
+\subsection{Factorial control design and contrast identities}
+
+Within allocation $d$, the fixed bank $F$ produces two row supplies, $M$ calibrated on $A$ and $B_0$ calibrated on $B$, both retaining the $F$ ranking and pruning 8-connected components below 25 cells on the $224 \times 224$ working grid after thresholding strictly above the second-largest calibration score. For $i,j \in \{A,B\}$, let $Y_{ij}$ denote the native-image Dice score when row $i$ supplies the alarm status and working-grid count $k$ while column $j$ supplies the ranking from $F+j$ (the union of $F$ and the 39 images of split $j$, reselected to 4,096 entries), giving the four cells $\mathrm{D} = Y_{AA}$, $\mathrm{AB} = Y_{AB}$, $\mathrm{BA} = Y_{BA}$, and $\mathrm{BB} = Y_{BB}$. Whenever cutting at rank $k$ splits a tied score plateau, the entire image reverts to the original row output.
+
+\mathematicalclaim{Orthogonal contrast identities}{Within one image-allocation, write the four cell scores in row-major order as $a = Y_{AA}$, $b = Y_{AB}$, $c = Y_{BA}$, and $e = Y_{BB}$, and set
+\begin{equation}
+u = \frac{a + b - c - e}{2}, \qquad
+v = \frac{a - b + c - e}{2}, \qquad
+z = \frac{a - b - c + e}{2}.
+\end{equation}
+Since $a - c = u + z$ and $b - e = u - z$, the mean absolute row swap satisfies
+\begin{equation}
+\frac{|a - c| + |b - e|}{2} = \frac{|u + z| + |u - z|}{2} = \max(|u|, |z|),
+\end{equation}
+and the same identity on $a - b = v + z$ and $c - e = v - z$ gives $\max(|v|, |z|)$ for columns. With $m = (a + b + c + e)/4$, writing the four centered values as $(u + v + z)/2$, $(u - v - z)/2$, $(-u + v - z)/2$, and $(-u - v + z)/2$ yields the four-cell population variance
+\begin{equation}
+\frac{1}{4}\bigl((a - m)^2 + (b - m)^2 + (c - m)^2 + (e - m)^2\bigr) = \frac{u^2 + v^2 + z^2}{4}.
+\end{equation}
+Because $|z|$ enters both $\max(|u|, |z|)$ and $\max(|v|, |z|)$, the two marginal absolute effects cannot be summed additively.}
+
+Joint alarms occur in 4,962 image-allocations. Decomposing each case individually and normalizing the original class-equal weights (with original per-image denominators) within these 4,962 cases yields squared-contrast shares of $92.748\%$ ($u^2$), $5.792\%$ ($v^2$), and $1.460\%$ ($z^2$). This algebraic cell dispersion represents neither sampling variance nor random-seed variance. On native-image Dice, weighted mean absolute row and column effects are $10.1708$ and $1.2741$~pp. Dropping the 515 cases with any tie-plateau fallback leaves 4,447 cases at $10.052$ and $1.174$~pp, and raw $224 \times 224$ grid Dice yields $10.215$ and $1.280$~pp. Under nearest-neighbor mapping back to the native image grid, when the working-grid count $k$ remains completely unchanged, the conditional weighted proportion of same-row column-swap edges across both edge types in which the native predicted area $p$ changes is still $93.96\%$. Across all 7,800 image-allocations, the equal-row average signed gains over each original row output are $R = E[(Y_{AA} - M + Y_{BB} - B_0)/2] = +0.0140$~pp on diagonal cells and $X = E[(Y_{AB} - M + Y_{BA} - B_0)/2] = +0.0331$~pp on cross cells. Because $M$ and $B_0$ cancel per case, $R - X = -0.0191$~pp equals the weighted mean of $z$ over all 7,800 cases, where $z$ reduces to zero on mutually silent cases and to $\pm v$ on single-row-alarm cases rather than a two-row interaction.
+
+\subsection{Sharp two-mask Dice bounds and matched-support comparisons}
+
+\mathematicalclaim{Sharp fixed-area Dice envelope}{For any two binary masks $P$ and $Q$ on an $N$-pixel native image with areas $p = |P|$, $q = |Q|$, and intersection $c = |P \cap Q|$, and any spatially unconstrained ground truth $G$ of fixed area $g \in \{1,\dots,N\}$,
+\begin{equation}
+\Delta D = D(Q, G) - D(P, G) = \sum_{x=1}^{N} \left(\frac{2\mathbf{1}_Q(x)}{g + q} - \frac{2\mathbf{1}_P(x)}{g + p}\right)\mathbf{1}_G(x).
+\end{equation}
+The sharp maximum $U$ (minimum $L$) equals the sum of the $g$ largest (smallest) pixel coefficients, determined directly from the four disjoint region counts $q - c$, $c$, $N - p - q + c$, and $p - c$. Define $K = \max(|L|, |U|)$.}
+
+This fixed-area envelope relates to the unconstrained-reference worst-case one-sided degradation analyzed by Verma (2026, arXiv:2611.00021). Exhaustive enumeration across all four-region count tuples and nonempty target masks for $N \le 8$ verifies $L$ and $U$.
+
+Within the 4,962 joint-alarm cases, denoting the absolute Dice change by $|\Delta D|$ and the fixed-$g$ unconstrained envelope by $K$, dividing the row and column group means gives the algebraic identity
+\[
+E_{\mathrm{row}}[|\Delta D|]/E_{\mathrm{col}}[|\Delta D|] = (E_{\mathrm{row}}[K]/E_{\mathrm{col}}[K]) \cdot [(E_{\mathrm{row}}[|\Delta D|]/E_{\mathrm{row}}[K])/(E_{\mathrm{col}}[|\Delta D|]/E_{\mathrm{col}}[K])].
+\]
+Across the row and column dimensions, the mean absolute Dice change is $10.170778$~pp versus $1.274110$~pp, the mean geometric bound $E[K]$ is $31.088135$~pp versus $8.233651$~pp, and the ratio of means $E[|\Delta D|]/E[K]$ is $32.715947\%$ versus $15.474419\%$, yielding the rounded product $7.98 \simeq 3.78 \times 2.11$. Within each category, flooring $K$ into $1$~pp bins, halving each case's conditional weight across its two edges on each axis, taking the binwise minimum mass across axes, and renormalizing retains only $30.0\%$ common mass. On this matched support, mean absolute effects are $4.661$~pp (row) and $2.411$~pp (column) at mean $K$ of $13.757$ and $13.758$~pp. At bin widths of $2.5$, $5$, and $10$~pp, matched means are $4.69$, $4.66$, and $4.75$~pp for rows and $2.46$, $2.46$, and $2.47$~pp for columns. These bin-reweighted figures compare smaller-than-average row swaps against larger-than-average column swaps without matching area ratios or mask nesting, and remain post-selection descriptive summaries.
+
+These perturbations are structurally asymmetric. Row swaps replace 39 of 39 calibration images, whereas column swaps retain 56 of 95 shared bank images and lock working-grid $k$ while native area $p$ still changes on a $93.96\%$ conditional weighted share of same-row column-swap edges. Conversely, a counterexample shows ranking shifts can dominate at fixed working-grid count. Place one 25-cell connected component whose native preimage equals the ground truth and one disjoint 25-cell connected background component on the working grid, with both row thresholds strictly between a 25-cell high plateau and a lower background plateau so row swaps leave Dice unchanged. An independent column ranking swap without a rank-25 tie that exchanges those 25 cells shifts Dice from $1$ to $0$.
+
+\subsection{Threshold-lowering shell decomposition on the archive}
+
+On fixed bank $F$, moving from a nonempty strict mask $P$ to a looser mask $Q \supseteq P$ adds shell area $s = q - p \ge 0$ containing $t = |(Q \setminus P) \cap G|$ additional true pixels. Since $2|P \cap G| = D(P, G)(g + p)$,
+\begin{equation}
+\Delta D = \frac{2t - D(P, G)\,s}{g + q},
+\end{equation}
+with $\Delta D = 0$ at $s = 0$. For $s > 0$, Dice increases if and only if shell precision $t/s$ exceeds $D(P, G)/2$.
+
+Comparing the stricter mask $P$ against the looser mask $Q$ among the original fixed-bank row outputs $M$ and $B_0$ under joint alarms, partitioning the working-grid shell mapped to native pixels by whether the enclosing loose 8-connected component contains $0$, $1$, or multiple strict components preserves the common denominator $g + q$ and decomposes the $-5.162$~pp net signed shift into accounting contributions of $-0.750$, $-3.857$, and $-0.554$~pp. Cells exceeding the strict threshold that were initially pruned below area 25 and later restored in $Q$ occur in 364 image-allocations and can overlap these three partitions. To isolate pure shell expansion under joint alarms, this filter removes entire image-allocation observations. It retains only observations with positive expansion ($s > 0$) in which every connected component at the looser threshold contains exactly one strict-threshold component and no pixel already exceeding the strict threshold was initially removed by the small-area filter and later restored. The resulting 3,394 positive-expansion observations carry $66.7\%$ of the joint-alarm weight, have a within-subset mean absolute Dice change of $8.587$~pp, and contribute $56.61\%$ of the weighted total absolute Dice change between $P$ and $Q$ on fixed bank $F$. These three figures report weight share, subset-average magnitude, and total-change share on distinct scales.
+
+\subsection{Interpretive limitations}
+
+The factorial interaction contrasts, matched-$K$ comparisons, and threshold-lowering partitions are retrospective summaries. Because they combine asymmetric perturbations with conditioning on observed outcomes (joint alarms, common-support bins, and positive expansion), they summarize observed associations and cannot support causal inference.

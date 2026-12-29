@@ -1,0 +1,9 @@
+cat,pool,mean_fraction
+mvtec_ad/bottle,209,0.453099415205
+mvtec_ad/capsule,219,0.432280701754
+mvtec_ad/carpet,280,0.336374269006
+mvtec_ad/screw,320,0.29567251462
+visa/candle,900,0.0987134502924
+visa/capsules,542,0.178947368421
+visa/cashew,450,0.204912280702
+visa/pcb1,904,0.101754385965

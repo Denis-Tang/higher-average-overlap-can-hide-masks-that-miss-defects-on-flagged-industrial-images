@@ -1,0 +1,59 @@
+\section{Supplementary Note 8. Historical allocation archive and whole-mask replacement bounds}
+
+This note records historical allocation probe P6 on G4 and derives exact sign conditions for whole-mask replacement under pooled grid IoU. Because the A100 evaluation reuses the same G4 image set, the two records are dependent samples. Likewise, Start 1 (arm C) and Start 2 (arm M) share the same 56/39 calibration anchor and are not independent replicates. Throughout this note, $G$ and $B$ denote historical memory-bank architectures distinct from the $A$ and $B$ calibration halves of the A100 study.
+
+\subsection{Historical allocation protocol and symmetric IoU decomposition}
+
+The historical G4 archive spans eight industrial categories (four from MVTec AD and four from VisA) inherited from an earlier A8 perturbation panel rather than a representative benchmark sample, with 780 defective test images and 422 normal test images across 10 normal-image splits. Two backbones, DINOv2-B and Wide ResNet-50-2, are paired with global (G) and stratified (B) 4,096-entry memory banks. Each category split draws 95 distinct normal training images in a shared order across banks and backbones, with mean cross-split overlap ranging from 9.9\% to 45.3\% by category. From Start 1 (56 fitting and 19 calibration normal images), adding 20 normal images to the fitting prefix yields arm M (76/19), while adding them to the calibration suffix yields arm C (56/39). From Start 2 (36/39), arm M gives 56/39 and arm C gives 36/59. Strict thresholds use the largest, second-largest, and third-largest component critical scores for calibration sizes 19, 39, and 59, yielding 160 equally weighted $C - M$ pairs per start and bank.
+
+Standardized pooled grid IoU is $J_{1/2} = T/Q$ with $Q = G_{\mathrm{tot}} + F_+ + (n_+/n_-)F_-$, where $G_{\mathrm{tot}}$ and $T$ are total ground-truth and true-positive grid areas, and $F_+$ and $F_-$ are false-positive grid areas on the $n_+$ defective and $n_-$ normal images. Native-resolution metrics stay distinct from grid IoU. Native miss rate is the zero-hit fraction among defective images, and native coverage is the fraction of native 8-connected defect components with more than half of their pixels covered. Letting $\bar{J} = (J_C + J_M)/2$ and $\bar{Q} = (Q_C + Q_M)/2$ gives the exact symmetric decomposition
+\[
+\Delta J_{1/2} = \frac{\Delta T - \bar{J}\,\Delta F_+ - \bar{J}(n_+/n_-)\,\Delta F_-}{\bar{Q}}.
+\]
+Across all four start-by-bank strata (Table~\ref{tab-s8-g4}), shifting 20 images to calibration raises native miss rate and lowers native coverage while reducing true-positive grid area. In Start 2 bank B, the $+1.5806$ pp gain in $J_{1/2}$ sums $-1.4293$ pp from lost true-positive area, $+2.9055$ pp from lower defective-image false positives, and $+0.1044$ pp from lower normal-image false positives. The bank-by-allocation interaction ($B - G$) flips sign from $-0.721$ pp at Start 1 to $+0.458$ pp at Start 2.
+
+Holding the 56-image memory bank fixed isolates calibration expansion from bank shrinkage. Comparing realized 39-image calibration against the uniform average over all $\binom{39}{19} = 68{,}923{,}264{,}410$ maximum-threshold 19-image subsets, where ascending calibration rank $j$ attains the subset maximum in $\binom{j-1}{18}$ subsets, shifts $(J_{1/2}, \text{miss}, \text{normal alarms})$ by $(+0.3215, -2.5407, +0.2094)$ pp in B and $(+0.5868, -2.3742, -0.0980)$ pp in G. Fixed-bank calibration growth therefore cannot be equated with fixed-budget reallocation.
+
+\begin{table}[!htbp]
+\centering
+\tablefont
+\caption{Historical G4 paired calibration-minus-fitting shifts ($C - M$) over 160 equally weighted pairs per start and bank. Changes in standardized pooled grid IoU ($\Delta J_{1/2}$), native miss rate ($\Delta$ miss), normal-image false-alarm rate ($\Delta$ normal alarms), and native component coverage ($\Delta$ coverage) are in percentage points (pp). Opposed counts pairs where $J_{1/2}$ and native miss rate rise together.}
+\label{tab-s8-g4}
+\begin{tabular}{llrrrrr}
+\toprule
+Start & Bank & $\Delta J_{1/2}$ (pp) & $\Delta$ miss (pp) & $\Delta$ normal alarms (pp) & $\Delta$ coverage (pp) & Opposed \\
+\midrule
+1 & B & $-0.1817$ & $+0.9478$ & $+0.1581$ & $-0.7902$ & 32 \\
+1 & G & $+0.5393$ & $+1.2148$ & $-0.4349$ & $-1.2790$ & 35 \\
+2 & B & $+1.5806$ & $+3.2110$ & $-0.7374$ & $-3.8349$ & 46 \\
+2 & G & $+1.1228$ & $+3.2245$ & $-0.2638$ & $-3.3497$ & 48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\par\vfil\break
+\subsection{Exact sign conditions for whole-mask replacement}
+
+\mathematicalclaim{Whole-mask replacement sign and multi-image bounds}{Fix an evaluation grid with positive image weights and nonempty total weighted ground truth $G_{\mathrm{tot}} > 0$. From state $(T, Q)$ with $Q = G_{\mathrm{tot}} + F > 0$, replacing one image's entire mask changes weighted true and false positives by $(d, e)$ with $Q + e \ge G_{\mathrm{tot}} > 0$, yielding
+\[
+\frac{T + d}{Q + e} - \frac{T}{Q} = \frac{dQ - eT}{Q(Q + e)}.
+\]
+Because $Q(Q + e) > 0$, the necessary and sufficient sign of the pooled IoU change is $dQ - eT$. If every image has a binary mask choice $(d_j, e_j)$ relative to baseline totals $(T_0, Q_0)$, switching a subset $S$ of other images gives state $(T_0 + \sum_{j \in S} d_j, Q_0 + \sum_{j \in S} e_j)$, so the sign numerator for image $i$ is
+\[
+\Delta_i(S) = d_i Q_0 - e_i T_0 + \sum_{j \in S} (d_i e_j - e_i d_j).
+\]
+Adding the baseline term $d_i Q_0 - e_i T_0$ to the sum of only the negative terms or only the positive terms $d_i e_j - e_i d_j$ over $j \ne i$ gives the exact worst-case minimum and best-case maximum of $\Delta_i(S)$ across all subsets $S$.}
+
+\mathematicalclaim{Last grid hit loss and threshold sharpness}{Consider a defective image with weight $w_i > 0$ and ground-truth grid area $g_i > 0$ moving from a hit mask $(t > 0, f_h \ge 0)$ to a miss mask $(0, f_m \ge 0)$. Setting $d = -w_i t$ and $e = w_i(f_m - f_h)$ yields $dQ - eT = w_i\bigl((f_h - f_m)T - tQ\bigr)$, so pooled IoU strictly decreases if and only if $tQ + f_m T > f_h T$. Writing
+\[
+(f_h - f_m)T - tQ = -(t - f_h)T - f_m T - t(Q - T),
+\]
+suppose pre-replacement image grid IoU satisfies $t/(g_i + f_h) \ge 1/2$. Because $g_i \ge t$, we have $t \ge f_h$, and $Q - T \ge w_i f_h$ ensures these three nonpositive terms cannot vanish together ($f_h > 0$ implies $Q - T > 0$, while $f_h = 0$ leaves at most $-tQ < 0$). Losing the last grid hit at image IoU $\ge 1/2$ therefore strictly lowers pooled IoU on its own, so any overall gain requires offsetting improvements on other images. This $1/2$ threshold is sharp. Taking any integer $t = g_i \ge 1$, $f_h = t + 1$ (giving image IoU $t/(2t + 1) < 1/2$), $f_m = 0$, and completely correct remaining images of weighted ground truth $M > w_i t^2/(f_h - t)$ yields $(f_h - t)M - w_i t^2 > 0$, strictly increasing pooled IoU.}
+
+In the historical 27-category stratified DINOv2-B archive moving from a fixed score-peak threshold to a component threshold under the same area filter, 39 of 228 newly gained hits satisfy $\max_S \Delta_i(S) < 0$ and reduce pooled IoU under every other-image switch subset, yet reverting all 39 raises mean pooled IoU by only $0.0053\text{ pp}$. On Real-IAD Pool A with DINOv2-B bank $B$, 14 of 180 newly gained hits meet this criterion and reverting them raises mean pooled IoU by $0.0059\text{ pp}$. Moreover, individually toggling whole masks on selected images need not be jointly realizable through a single shared threshold applied across all images.
+
+\subsection{Fixed-direction shifts and retrospective IoU-winner losses}
+
+We separate fixed-direction $C - M$ shifts from retrospective selection of the higher-$J_{1/2}$ arm within each pair. Choosing the arm with higher $J_{1/2}$ on the same test set is a retrospective diagnostic. A high-overlap contact requires grid IoU $\ge 0.5$ and at least one native true-positive pixel, and its loss requires zero grid and native true positives in the other arm. Moving from M to C yields 308 losses and 210 gains across 320 pairs at Start 1 (DINOv2-B 257 losses and 193 gains across 160 pairs, Wide ResNet-50-2 51 and 17) and 234 losses and 114 gains across 320 pairs at Start 2 (DINOv2-B 160 and 103, Wide ResNet-50-2 74 and 11).
+
+In this historical diagnostic, comparing the higher-$J_{1/2}$ arm against the lower-$J_{1/2}$ arm still uncovers high-overlap losses among eligible hits, defined as image-runs whose lower-$J_{1/2}$ arm reaches working-grid IoU $\ge 0.5$ with positive native-resolution overlap. Start 1 loses 77 of 3,228 eligible hits across 51 distinct defective images against 441 gains (DINOv2-B 52 and 398 of 2,445, Wide ResNet-50-2 25 and 43 of 783). Start 2 loses 113 of 3,530 eligible hits across 55 distinct defective images against 235 gains (DINOv2-B 56 and 207 of 2,630, Wide ResNet-50-2 57 and 28 of 900). At Start 2, Wide ResNet-50-2 opposes the pooled total (57 losses versus 28 gains), concentrated with 42 losses in MVTec AD capsule and 27 gains in MVTec AD screw. Restricting to pairs with identical defect-free and total image-level alarm counts leaves 36 pairs at Start 1 (18 in $B$, 18 in $G$) and 27 at Start 2 (15 in $B$, 12 in $G$), with zero high-overlap swaps observed.

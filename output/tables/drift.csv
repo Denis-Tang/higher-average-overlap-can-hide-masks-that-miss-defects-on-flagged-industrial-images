@@ -1,0 +1,13 @@
+alpha,policy,scope,categories,far,disabled
+0.05,always_recalibrate,all,15,0.974945533769,73.3333333333
+0.05,always_recalibrate,finite_comm,4,3.65604575163,0
+0.05,prospective_triggered,all,15,3.25760348584,32.2666666667
+0.05,prospective_triggered,finite_comm,4,2.85212418301,0
+0.05,static_frozen,all,15,5.42847494553,6.66666666667
+0.05,static_frozen,finite_comm,4,2.57761437909,0
+0.1,always_recalibrate,all,15,6.74860566449,6.66666666667
+0.1,always_recalibrate,finite_comm,14,7.23064892624,0
+0.1,prospective_triggered,all,15,11.3085122938,0
+0.1,prospective_triggered,finite_comm,14,10.1876917434,0
+0.1,static_frozen,all,15,18.7305166511,0
+0.1,static_frozen,finite_comm,14,18.139839269,0
